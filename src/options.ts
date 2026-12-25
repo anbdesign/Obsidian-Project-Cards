@@ -1,6 +1,7 @@
 import type { BasesAllOptions, BasesOptions, BasesViewConfig } from 'obsidian';
 
 const labels = {
+  coverMode: 'Cover source', categoryRoot: 'Category parent folder',
   image: 'Image', statusProperty: 'Status', priorityProperty: 'Priority', deadlineProperty: 'Deadline',
   activeValue: 'Active value', blockedValue: 'Blocked value', cardWidth: 'Target width (px)',
   ratio: 'Cover ratio (width:height)', radius: 'Corner radius', gap: 'Spacing',
@@ -19,7 +20,20 @@ const slider = (key: Key, value: number, min:number, max:number, step=1): BasesO
 const toggle = (key: Key): BasesOptions =>
   ({ type:'toggle', key, displayName: labels[key], default:true });
 
+const source: BasesOptions = {
+  type: 'dropdown', key: 'coverMode', displayName: labels.coverMode, default: 'property',
+  options: {
+    property: 'Image property or formula',
+    projects: 'Auto · embeds in Projects',
+    all: 'Auto · embeds in all folders'
+  }
+};
+const root: BasesOptions = {
+  type: 'folder', key: 'categoryRoot', displayName: labels.categoryRoot,
+  placeholder: 'Vault root'
+};
 const fields = [
+  source, root,
   property('image','note.Image'), property('statusProperty','note.status'),
   property('deadlineProperty','note.deadline'), property('priorityProperty','note.priority')
 ];
@@ -35,9 +49,15 @@ const deadlines = [
   slider('urgent',1,0,30), slider('soon',7,1,90),
   text('urgentColor','#BE293D'), text('soonColor','#FFCA62'), text('neutralColor','#303643')
 ];
-export function options(): BasesAllOptions[] {
+export function options(config: BasesViewConfig): BasesAllOptions[] {
+  const automatic = () => ['projects','all'].includes(String(config.get('coverMode')));
+  const properties = fields.map(option => {
+    if (option.key === 'image') return {...option, shouldHide: automatic};
+    if (option.key === 'categoryRoot') return {...option, shouldHide: () => !automatic()};
+    return option;
+  });
   return [
-    {type:'group',displayName:'Properties',items:fields},
+    {type:'group',displayName:'Properties',items:properties},
     {type:'group',displayName:'Layout',items:layout},
     {type:'group',displayName:'Status',items:status},
     {type:'group',displayName:'Countdown',items:deadlines}
@@ -62,7 +82,11 @@ export function settings(config: BasesViewConfig) {
   }
   const [w,h=1] = str('ratio').split(/[:/]/).map(Number);
   const urgent = number('urgent');
+  const mode = config.get('coverMode');
+  const rootPath = config.get('categoryRoot');
   return {
+    coverMode: mode === 'projects' || mode === 'all' ? mode : 'property',
+    categoryRoot: typeof rootPath === 'string' ? rootPath.replace(/^\/+|\/+$/g,'') : '',
     image: config.getAsPropertyId('image') ?? 'note.Image' as const,
     status: config.getAsPropertyId('statusProperty') ?? 'note.status' as const,
     priority: config.getAsPropertyId('priorityProperty') ?? 'note.priority' as const,

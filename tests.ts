@@ -33,3 +33,26 @@ for(const width of [220,300,355,370,748,814,1280]) {
   }
 }
 console.log('Countdown, mappings, colors and 10,000-entry viewport checks passed.');
+
+function auto(path:string, embeds:string[], mode='projects', image='', root='') {
+  const entry = {file:{path},getValue:key=>key==='note.Image'?image:null};
+  const app = {
+    metadataCache:{
+      getFirstLinkpathDest:link=>link==='missing.jpg'?null:link,
+      getFileCache:()=>({embeds:embeds.map(link=>({link}))})
+    },
+    vault:mock.vault
+  };
+  return project(app,entry,config({coverMode:mode,categoryRoot:root}),current).image;
+}
+assert.equal(auto('Projects/Sub/A.md',['Note','doc.pdf','missing.jpg','first.JPG','next.png']),'first.JPG');
+assert.equal(auto('Projects/A.md',['embed.webp'],'projects','[[manual.png]]'),'manual.png');
+assert.equal(auto('House/A.md',['embed.webp'],'all'),'embed.webp');
+assert.equal(auto('House/A.md',['embed.webp']),'House.png');
+assert.equal(auto('Demo/Projects/A.md',['embed.svg'],'projects','','Demo'),'embed.svg');
+assert.equal(auto('A.md',[]),'obsidian_logo.png');
+for (const [folder,name] of Object.entries({
+  Projects:'Projects','Plans & Trips':'Plans','Health & Fitness':'Health',House:'House',
+  Financial:'Financial',Family:'Family',Music:'Music',Calendar:'Journal'
+})) assert.equal(auto(folder+'/A.md',[]),name+'.png');
+console.log('Automatic covers, category fallbacks and overrides passed.');

@@ -11,6 +11,17 @@ A compact image grid for Obsidian Bases. Track priorities and deadlines while ke
 
 The plugin uses your existing Base filters and sorting. Make sure filters include any blocked projects you want to see. The default note properties are `Image`, `status`, `priority` and `deadline`. No changes to notes are required.
 
+## Automatic covers
+
+Under **Properties → Cover source**, keep **Image property or formula** for existing views, or select an automatic mode. Both automatic modes use a valid local `Image` property first, then try the first resolvable local image embed in note order, then the category cover.
+
+- **Auto · embeds in Projects** checks embeds only inside Projects and its subfolders.
+- **Auto · embeds in all folders** checks embeds in every note.
+
+The first folder below the vault root determines the category. For nested categories, set **Category parent folder**. The plugin looks for a PNG matching the folder name, with three aliases. Plans & Trips uses Plans.png, Health & Fitness uses Health.png, and Calendar uses Journal.png. If no cover resolves, the plugin tries obsidian_logo.png. Supply these files in your vault.
+
+The plugin reads cached embeds for visible cards and nearby rows. It does not read Markdown files or fetch remote images.
+
 ## Settings
 
 Open the view selector and choose the chevron beside the view. Options are stored on this view in the Base. On a new Base, add the Project Cards layout and select your image property or formula.

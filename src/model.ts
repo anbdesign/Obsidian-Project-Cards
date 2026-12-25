@@ -30,6 +30,33 @@ export function cover(app:App,raw:string,path:string) {
   return file ? app.vault.getResourcePath(file) : '';
 }
 
+// Most categories use <folder>.png. Only aliases need special handling.
+const aliases = new Map([
+  ['Plans & Trips', 'Plans.png'],
+  ['Health & Fitness', 'Health.png'],
+  ['Calendar', 'Journal.png']
+]);
+
+function autoCover(app: App, entry: BasesEntry, s: Settings) {
+  const {file} = entry;
+  const prefix = s.categoryRoot ? s.categoryRoot + '/' : '';
+  const relative = file.path.startsWith(prefix) ? file.path.slice(prefix.length) : '';
+  const category = relative.includes('/') ? relative.split('/')[0] : '';
+
+  if (s.coverMode === 'all' || category === 'Projects') {
+    const embeds = app.metadataCache.getFileCache(file)?.embeds;
+    if (embeds) {
+      for (const embed of embeds) {
+        const image = cover(app, embed.link, file.path);
+        if (image) return image;
+      }
+    }
+  }
+
+  const fallback = category && cover(app, aliases.get(category) ?? category + '.png', file.path);
+  return fallback || cover(app, 'obsidian_logo.png', file.path);
+}
+
 export function project(app:App,entry:BasesEntry,s:Settings,current:number) {
   const read = (key:BasesPropertyId) => {
     const value = entry.getValue(key)?.toString().trim();
@@ -38,7 +65,9 @@ export function project(app:App,entry:BasesEntry,s:Settings,current:number) {
   const status = read(s.status).toLowerCase().split(/,\s*/);
   return {
     path:entry.file.path, title:entry.file.basename,
-    image:cover(app,read(s.image),entry.file.path),
+    image: s.coverMode === 'property'
+      ? cover(app, read(s.image), entry.file.path)
+      : cover(app, read('note.Image'), entry.file.path) || autoCover(app, entry, s),
     blocked:status.includes(s.blocked) && !status.includes(s.active),
     priority:s.showPriority ? read(s.priority) : '',
     due:s.showDeadline ? countdown(read(s.deadline),current,s) : undefined
