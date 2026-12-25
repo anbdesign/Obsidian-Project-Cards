@@ -1,0 +1,47 @@
+import type { App, BasesEntry, BasesPropertyId } from 'obsidian';
+import type { Settings } from './options';
+
+// Compare local calendar dates as UTC ordinals so DST days still count as one.
+const day = (y:number,m:number,d:number) => Date.UTC(y,m,d)/86400000;
+export function today(now=new Date()) {
+  return day(now.getFullYear(),now.getMonth(),now.getDate());
+}
+export function countdown(raw:string, current:number, {urgent,soon}:Pick<Settings,'urgent'|'soon'>) {
+  const match = /^(\d{4})-(\d\d)-(\d\d)(?:[T ]|$)/.exec(raw);
+  if (!match) return;
+  const [y,m,d] = match.slice(1).map(Number);
+  const date = day(y,m-1,d);
+  if (new Date(date*86400000).toISOString().slice(0,10)!==raw.slice(0,10)) return;
+  const days = date-current;
+  return { days, tone:days<=urgent?'urgent':days<=soon?'soon':'neutral' };
+}
+export function ink(hex:string) {
+  const [r,g,b] = hex.slice(1).match(/../g)!.map(pair=>{
+    const s = parseInt(pair,16)/255;
+    return s<=0.04045?s/12.92:((s+0.055)/1.055)**2.4;
+  });
+  return r*0.2126+g*0.7152+b*0.0722>0.179?'#000':'#fff';
+}
+
+export function cover(app:App,raw:string,path:string) {
+  const link = raw.replace(/^!?\[\[/,'').replace(/\]\]$/,'').split('|')[0].split('#')[0].trim();
+  if (!/\.(png|jpe?g|gif|webp|svg|avif|bmp)$/i.test(link)) return '';
+  const file = app.metadataCache.getFirstLinkpathDest(link,path);
+  return file ? app.vault.getResourcePath(file) : '';
+}
+
+export function project(app:App,entry:BasesEntry,s:Settings,current:number) {
+  const read = (key:BasesPropertyId) => {
+    const value = entry.getValue(key)?.toString().trim();
+    return value && value !== 'null' ? value : '';
+  };
+  const status = read(s.status).toLowerCase().split(/,\s*/);
+  return {
+    path:entry.file.path, title:entry.file.basename,
+    image:cover(app,read(s.image),entry.file.path),
+    blocked:status.includes(s.blocked) && !status.includes(s.active),
+    priority:s.showPriority ? read(s.priority) : '',
+    due:s.showDeadline ? countdown(read(s.deadline),current,s) : undefined
+  };
+}
+export type Project = ReturnType<typeof project>;

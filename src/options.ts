@@ -1,0 +1,79 @@
+import type { BasesAllOptions, BasesOptions, BasesViewConfig } from 'obsidian';
+
+const labels = {
+  image: 'Image', statusProperty: 'Status', priorityProperty: 'Priority', deadlineProperty: 'Deadline',
+  activeValue: 'Active value', blockedValue: 'Blocked value', cardWidth: 'Target width (px)',
+  ratio: 'Cover ratio (width:height)', radius: 'Corner radius', gap: 'Spacing',
+  opacity: 'Blocked opacity (%)', saturation: 'Blocked saturation (%)',
+  showPriority: 'Show priority', showDeadline: 'Show deadline',
+  urgent: 'Urgent through day', soon: 'Soon through day',
+  urgentColor: 'Urgent (#RRGGBB)', soonColor: 'Soon (#RRGGBB)', neutralColor: 'Later (#RRGGBB)'
+};
+type Key = keyof typeof labels;
+const property = (key: Key, value: string): BasesOptions =>
+  ({ type:'property', key, displayName: labels[key], default:value });
+const text = (key: Key, value: string): BasesOptions =>
+  ({ type:'text', key, displayName: labels[key], default:value });
+const slider = (key: Key, value: number, min:number, max:number, step=1): BasesOptions =>
+  ({ type:'slider', key, displayName: labels[key], default:value, min, max, step });
+const toggle = (key: Key): BasesOptions =>
+  ({ type:'toggle', key, displayName: labels[key], default:true });
+
+const fields = [
+  property('image','note.Image'), property('statusProperty','note.status'),
+  property('deadlineProperty','note.deadline'), property('priorityProperty','note.priority')
+];
+const layout = [
+  slider('cardWidth',150,100,400,5), text('ratio','4:3'), slider('radius',12,0,32),
+  slider('gap',10,0,32), toggle('showPriority'), toggle('showDeadline')
+];
+const status = [
+  text('activeValue','active'), text('blockedValue','blocked'),
+  slider('opacity',50,0,100), slider('saturation',30,0,100)
+];
+const deadlines = [
+  slider('urgent',1,0,30), slider('soon',7,1,90),
+  text('urgentColor','#BE293D'), text('soonColor','#FFCA62'), text('neutralColor','#303643')
+];
+export function options(): BasesAllOptions[] {
+  return [
+    {type:'group',displayName:'Properties',items:fields},
+    {type:'group',displayName:'Layout',items:layout},
+    {type:'group',displayName:'Status',items:status},
+    {type:'group',displayName:'Countdown',items:deadlines}
+  ];
+}
+
+const definitions = new Map([...fields,...layout,...status,...deadlines].map(o=>[o.key,o]));
+export function settings(config: BasesViewConfig) {
+  function str(k:Key) {
+    const v = config.get(k);
+    return typeof v === 'string' && v.trim() ? v.trim() : String(definitions.get(k)!.default);
+  }
+  function number(k:Key) {
+    const o = definitions.get(k)!;
+    if (o.type !== 'slider') throw Error(k);
+    const v = config.get(k);
+    return typeof v === 'number' && Number.isFinite(v)
+      ? Math.max(o.min!,Math.min(o.max!,Math.round(v))) : o.default!;
+  }
+  function color(k:Key) {
+    return /^#[0-9a-f]{6}$/i.test(str(k)) ? str(k) : String(definitions.get(k)!.default);
+  }
+  const [w,h=1] = str('ratio').split(/[:/]/).map(Number);
+  const urgent = number('urgent');
+  return {
+    image: config.getAsPropertyId('image') ?? 'note.Image' as const,
+    status: config.getAsPropertyId('statusProperty') ?? 'note.status' as const,
+    priority: config.getAsPropertyId('priorityProperty') ?? 'note.priority' as const,
+    deadline: config.getAsPropertyId('deadlineProperty') ?? 'note.deadline' as const,
+    active: str('activeValue').toLowerCase(), blocked: str('blockedValue').toLowerCase(),
+    width:number('cardWidth'), gap:number('gap'), radius:number('radius'),
+    ratio:w/h >= 0.4 && w/h <= 4 ? w/h : 4/3,
+    opacity:number('opacity')/100, saturation:number('saturation')/100,
+    showPriority:config.get('showPriority') !== false, showDeadline:config.get('showDeadline') !== false,
+    urgent, soon:Math.max(urgent,number('soon')),
+    colors:{urgent:color('urgentColor'),soon:color('soonColor'),neutral:color('neutralColor')}
+  };
+}
+export type Settings = ReturnType<typeof settings>;

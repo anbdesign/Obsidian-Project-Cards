@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { countdown, ink, today, project } from './src/model';
+import { geometry, rows } from './src/layout';
+import { settings } from './src/options';
+
+const config = (fields={})=>settings({get:k=>fields[k],getAsPropertyId:k=>fields[k]} as any);
+const s=config();
+const current=today(new Date(2026,2,7,23,59));
+for (const [delta,tone] of [[-2,'urgent'],[0,'urgent'],[1,'urgent'],[2,'soon'],[7,'soon'],[8,'neutral']] as const) {
+  assert.deepEqual(countdown('2026-03-'+String(7+delta).padStart(2,'0'),current,s),{days:delta,tone});
+}
+for (const raw of ['','null','2026-02-29','2026-13-01','text']) assert.equal(countdown(raw,current,s),undefined);
+assert.equal(countdown('2026-03-10T16:00',current,config({urgent:3}))?.tone,'urgent');
+assert.equal(ink('#FFFFFF'),'#000');
+assert.equal(ink('#000000'),'#fff');
+assert.equal(config({urgentColor:'bad'}).colors.urgent,s.colors.urgent);
+assert.equal(config({ratio:'16:9'}).ratio,16/9);
+const sample = {file:{path:'A.md',basename:'A'},getValue:k=>({'note.stage':'Waiting','formula.Image':'![[Cover.png|200]]','note.priority':'2','note.deadline':'2026-03-07'})[k]};
+const mock = {metadataCache:{getFirstLinkpathDest:x=>x},vault:{getResourcePath:x=>x}};
+const mapped = config({statusProperty:'note.stage',blockedValue:'waiting',image:'formula.Image',showPriority:false,showDeadline:false});
+assert.deepEqual(project(mock,sample,mapped,current),{path:'A.md',title:'A',image:'Cover.png',blocked:true,priority:'',due:undefined});
+for(const width of [220,300,355,370,748,814,1280]) {
+  const g=geometry(width,13,s);
+  if(width===300) assert.equal(g.columns,2);
+  assert.ok(g.columns*g.cardWidth+(g.columns-1)*s.gap<=width+0.01);
+  const count=10000;
+  const height=Math.ceil(count/g.columns)*g.pitch;
+  for(let scroll=0;scroll<=height;scroll+=47) {
+    const range=rows(count,0,scroll,800,g);
+    assert.ok(range.start<=Math.floor(scroll/g.pitch)*g.columns);
+    assert.ok(range.end>=Math.min(count,Math.ceil((scroll+800)/g.pitch)*g.columns));
+    assert.ok(range.end-range.start<120);
+  }
+}
+console.log('Countdown, mappings, colors and 10,000-entry viewport checks passed.');

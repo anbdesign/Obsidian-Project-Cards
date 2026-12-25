@@ -1,0 +1,29 @@
+# Project Cards
+
+A compact image grid for Obsidian Bases. Track priorities and deadlines while keeping blocked projects visible with muted covers.
+
+## Install with BRAT
+
+1. Enable Bases and the BRAT community plugin in Obsidian.
+2. Run **BRAT: Add a beta plugin for testing** and enter `anbdesign/Obsidian-Project-Cards`.
+3. Select the latest release and enable Project Cards.
+4. Open a Base, add a view with the **Project Cards** layout and choose a cover property or formula.
+
+The plugin uses your existing Base filters and sorting. Make sure filters include any blocked projects you want to see. The default note properties are `Image`, `status`, `priority` and `deadline`. No changes to notes are required.
+
+## Settings
+
+Open the view selector and choose the chevron beside the view. Options are stored on this view in the Base. On a new Base, add the Project Cards layout and select your image property or formula.
+
+- **Properties** maps the cover, status, deadline and priority. Defaults are Image, status, deadline and priority. A cover can be a local filename, vault path, wikilink or embed. No remote requests are made. Choose a date property or an ISO date formula for deadlines. Titles use note filenames. Click a card to open the note, or Command-click to open in another tab.
+- **Layout** sets target width, width to height ratio (e.g. 4:3 or 16:9), radius, spacing and overlay visibility. Columns can shrink up to 6% to fit, or further for a single narrow column.
+- **Status** matches values without case sensitivity. An active value takes precedence when both match. Unrecognized or missing values use the normal appearance. Only the cover is faded and desaturated. Group headings matching either configured value are suppressed.
+- **Countdown** uses inclusive cutoffs for urgent and soon (1 and 7 days by default). Overdue values are negative. Use six-digit hex colors including the #. Text switches between black and white for contrast. A local midnight timer and app focus refresh the day count.
+
+## Development
+
+Run `npm ci`, `npm run build` and `npm test` in this folder. Reload the plugin and reopen the Base. A manual installation needs only manifest.json, main.js and styles.css in the project-cards plugin directory.
+
+The [Bases developer guide](https://docs.obsidian.md/plugins/guides/bases-view) describes registration, data updates and settings. Native options provide text inputs for colors and aspect ratio. Bases owns queries, sorting, grouping and formula evaluation. The view reads evaluated values and resolves local images via the metadata cache. It never edits notes.
+
+The view controller in src/main.ts keeps visible cards keyed by group and file path. src/layout.ts computes row windows with two rows of overscan. src/model.ts converts entries to presentation data, src/card.ts updates card elements and src/options.ts defines configuration. Alternate card renderers can consume the same Project type.
