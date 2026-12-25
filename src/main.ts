@@ -72,6 +72,7 @@ class Grid extends BasesView {
     const s = this.s = settings(this.config);
     const style = this.root.style;
     style.setProperty('--pc-radius',s.radius+'px');
+    style.setProperty('--pc-stripes',String(s.stripeOpacity));
     style.setProperty('--pc-opacity',String(s.opacity));
     style.setProperty('--pc-saturation',String(s.saturation));
     for (const [tone,color] of Object.entries(s.colors)) {

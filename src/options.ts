@@ -5,6 +5,7 @@ const labels = {
   image: 'Image', statusProperty: 'Status', priorityProperty: 'Priority', deadlineProperty: 'Deadline',
   activeValue: 'Active value', blockedValue: 'Blocked value', cardWidth: 'Target width (px)',
   ratio: 'Cover ratio (width:height)', radius: 'Corner radius', gap: 'Spacing',
+  stripeOpacity: 'Blocked stripe opacity (%)',
   opacity: 'Blocked opacity (%)', saturation: 'Blocked saturation (%)',
   showPriority: 'Show priority', showDeadline: 'Show deadline',
   urgent: 'Urgent through day', soon: 'Soon through day',
@@ -43,7 +44,8 @@ const layout = [
 ];
 const status = [
   text('activeValue','active'), text('blockedValue','blocked'),
-  slider('opacity',50,0,100), slider('saturation',30,0,100)
+  slider('opacity',50,0,100), slider('saturation',30,0,100),
+  slider('stripeOpacity',15,0,100)
 ];
 const deadlines = [
   slider('urgent',1,0,30), slider('soon',7,1,90),
@@ -94,6 +96,7 @@ export function settings(config: BasesViewConfig) {
     active: str('activeValue').toLowerCase(), blocked: str('blockedValue').toLowerCase(),
     width:number('cardWidth'), gap:number('gap'), radius:number('radius'),
     ratio:w/h >= 0.4 && w/h <= 4 ? w/h : 4/3,
+    stripeOpacity:number('stripeOpacity')/100,
     opacity:number('opacity')/100, saturation:number('saturation')/100,
     showPriority:config.get('showPriority') !== false, showDeadline:config.get('showDeadline') !== false,
     urgent, soon:Math.max(urgent,number('soon')),

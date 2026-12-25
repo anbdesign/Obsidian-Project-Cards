@@ -28,7 +28,7 @@ Open the view selector and choose the chevron beside the view. Options are store
 
 - **Properties** maps the cover, status, deadline and priority. Defaults are Image, status, deadline and priority. A cover can be a local filename, vault path, wikilink or embed. No remote requests are made. Choose a date property or an ISO date formula for deadlines. Titles use note filenames. Click a card to open the note, or Command-click to open in another tab.
 - **Layout** sets target width, width to height ratio (e.g. 4:3 or 16:9), radius, spacing and overlay visibility. Columns can shrink up to 6% to fit, or further for a single narrow column.
-- **Status** matches values without case sensitivity. An active value takes precedence when both match. Unrecognized or missing values use the normal appearance. Only the cover is faded and desaturated. Group headings matching either configured value are suppressed.
+- **Status** matches values without case sensitivity. An active value takes precedence when both match. Unrecognized or missing values use the normal appearance. Blocked covers have diagonal stripes. Adjust **Blocked stripe opacity** from 15% to taste, or set it to 0% to hide the stripes. Priority and countdown overlays stay at full strength. Group headings matching either configured value are suppressed.
 - **Countdown** uses inclusive cutoffs for urgent and soon (1 and 7 days by default). Overdue values are negative. Use six-digit hex colors including the #. Text switches between black and white for contrast. A local midnight timer and app focus refresh the day count.
 
 ## Development

@@ -56,3 +56,6 @@ for (const [folder,name] of Object.entries({
   Financial:'Financial',Family:'Family',Music:'Music',Calendar:'Journal'
 })) assert.equal(auto(folder+'/A.md',[]),name+'.png');
 console.log('Automatic covers, category fallbacks and overrides passed.');
+
+assert.equal(config().stripeOpacity,0.15);
+assert.equal(config({stripeOpacity:0}).stripeOpacity,0);

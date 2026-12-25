@@ -49,6 +49,20 @@
   color: color-mix(in srgb, var(--text-normal) 80%, var(--text-muted));
 }
 .pc-blocked img { opacity: var(--pc-opacity); filter: saturate(var(--pc-saturation)); }
+/* Keep the texture above the image and below both overlays. */
+.pc-grid .pc-blocked .pc-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--pc-stripes, .15);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--text-normal) 0 2px,
+    transparent 2px 11px
+  );
+}
+.pc-grid .pc-blocked :is(.pc-priority, .pc-due) { z-index: 1; }
 .pc-title {
   display: -webkit-box;
   -webkit-line-clamp: 2;
