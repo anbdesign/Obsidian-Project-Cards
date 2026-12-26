@@ -82,7 +82,8 @@ assert.equal(folderIcon('A.md','',icons),'folder');
 assert.deepEqual([-2,-1,0,1,5].map(remaining),['2 days overdue','1 day overdue','Today','Tomorrow','5 days left']);
 assert.equal(geometry(436,13,s).coverHeight,130);
 assert.equal(geometry(436,13,s).height,144);
-assert.equal(new Set(Object.values(symbols)).size,43);
+assert.equal(Object.keys(symbols).length,100);
+assert.equal(new Set(Object.values(symbols)).size,100);
 for (const glyph of Object.values(symbols)) {
   assert.equal([...glyph].length,1);
   assert.ok(glyph.codePointAt(0)! >= 0x100000 && glyph.codePointAt(0)! <= 0x10fffd);
@@ -134,3 +135,21 @@ assert.deepEqual(matchingFolders(paths,''),[...paths].sort((a,b)=>a.localeCompar
 assert.deepEqual([...readAssignments({Home:'heart',Bad:'unknown',Other:'constructor'})],[['Home','heart']]);
 assert.equal(readAssignments(null).size,0);
 console.log('Folder search, ranking and synced settings validation passed.');
+
+import { iconGlyph, isGlyph } from './src/symbols';
+assert.equal(iconGlyph('dollarsign.circle'),'\u{100597}');
+assert.equal(iconGlyph('dollarsign.circle.fill'),'\u{100598}');
+const customIcon = '\u{1002b0}';
+assert.ok(isGlyph(customIcon));
+assert.equal(iconGlyph('heart'),symbols.heart);
+assert.equal(iconGlyph('★'),'★');
+for (const bad of ['', ' ', 'ab', 'unknown.symbol','U+1002b0',customIcon+customIcon,'\ud800','\u200d','constructor']) {
+  assert.equal(iconGlyph(bad),'');
+}
+const custom = readAssignments(JSON.parse(JSON.stringify({Home:customIcon,'Home/Work':'cube'})));
+assert.equal(iconGlyph(folderIcon('Home/A/B.md','',custom)),customIcon);
+assert.equal(folderIcon('Home/Work/B.md','',custom),'cube');
+custom.delete('Home/Work');
+assert.equal(folderIcon('Home/Work/B.md','',custom),customIcon);
+console.log('Custom character validation, storage, inheritance and reset passed.');
+assert.equal(isGlyph('dollarsign.circle'),false);

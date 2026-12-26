@@ -1,5 +1,5 @@
 import type { Project } from './model';
-import { symbols } from './symbols';
+import { iconGlyph, isGlyph } from './symbols';
 
 function label(el:HTMLElement, value:string) {
   if (el.textContent !== value) el.textContent = value;
@@ -54,8 +54,8 @@ export class Card {
     }
     if (this.badge.dataset.icon !== icon) {
       this.badge.dataset.icon = icon;
-      this.badge.title = icon;
-      this.glyph.textContent = symbols[icon];
+      this.badge.title = isGlyph(icon) ? 'Custom icon' : icon;
+      this.glyph.textContent = iconGlyph(icon);
     }
     label(this.title,p.title);
     const priority = /^p?\d+$/i.test(p.priority) ? 'P'+p.priority.replace(/^p/i,'') : p.priority;

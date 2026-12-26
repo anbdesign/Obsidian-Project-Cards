@@ -1,7 +1,7 @@
 import { AbstractInputSuggest, Modal, PluginSettingTab, Setting, type App } from 'obsidian';
 import { matchingFolders } from './folders';
 import type ProjectCards from './main';
-import { symbols } from './symbols';
+import { iconGlyph, isGlyph, symbols } from './symbols';
 
 export class IconPicker extends Modal {
   constructor(private plugin:ProjectCards, private path:string) {
@@ -14,10 +14,26 @@ export class IconPicker extends Modal {
       await this.plugin.assign(this.path,icon);
       this.close();
     };
+    const current = this.plugin.icons.get(this.path) ?? '';
+    const custom = new Setting(this.contentEl).setName('Paste a symbol')
+      .setDesc('Use one character copied from SF Symbols or another app.');
+    const input = custom.controlEl.createEl('input',{
+      cls:'pc-glyph-input',type:'text',attr:{'aria-label':'Paste one character',autocomplete:'off'}
+    });
+    if (isGlyph(current)) input.value = current;
+    const save = custom.controlEl.createEl('button',{text:'Use icon'});
+    const validate = ()=>{
+      save.disabled = !isGlyph(input.value.trim());
+      input.setAttribute('aria-invalid',String(!!input.value && save.disabled));
+    };
+    input.oninput = validate;
+    input.onfocus = ()=>input.select();
+    save.onclick = ()=>void select(input.value.trim());
+    validate();
     const grid = this.contentEl.createDiv('pc-icons');
     for (const [name,character] of Object.entries(symbols)) {
       const button = grid.createEl('button',{attr:{'aria-label':name,title:name}});
-      button.setAttribute('aria-pressed',String(this.plugin.icons.get(this.path)===name));
+      button.setAttribute('aria-pressed',String(current===name));
       button.createSpan('pc-symbol').textContent = character;
       button.onclick = ()=>void select(name);
     }
@@ -75,11 +91,11 @@ export class FolderSettings extends PluginSettingTab {
     if (!host) return;
     host.empty();
     for (const [path,name] of this.owner.icons) {
-      const row = new Setting(host).setName(path).setDesc(name)
+      const row = new Setting(host).setName(path).setDesc(isGlyph(name) ? 'Custom icon' : name)
         .addButton(b=>b.setButtonText('Change').onClick(()=>this.edit(path)))
         .addButton(b=>b.setButtonText('Reset').onClick(()=>this.owner.assign(path)));
       const glyph = row.controlEl.createSpan('pc-symbol');
-      glyph.textContent = symbols[name];
+      glyph.textContent = iconGlyph(name);
       row.controlEl.prepend(glyph);
     }
   }

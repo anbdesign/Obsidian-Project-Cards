@@ -1,4 +1,4 @@
-import { symbols } from './symbols';
+import { iconGlyph } from './symbols';
 
 export type Assignments = Map<string,string>;
 const defaults = new Map(Object.entries({
@@ -13,7 +13,7 @@ export function folderIcon(path:string, root:string, assignments:Assignments) {
   while (folder.includes('/')) {
     folder = folder.slice(0,folder.lastIndexOf('/'));
     const name = assignments.get(folder);
-    if (name && Object.hasOwnProperty.call(symbols,name)) return name;
+    if (name && iconGlyph(name)) return name;
   }
   const prefix = root ? root+'/' : '';
   const relative = path.startsWith(prefix) ? path.slice(prefix.length) : '';
@@ -39,7 +39,7 @@ export function readAssignments(icons:unknown):Assignments {
   const result:Assignments = new Map();
   if (!icons || typeof icons!=='object' || Array.isArray(icons)) return result;
   for (const [path,name] of Object.entries(icons)) {
-    if (path && typeof name==='string' && Object.hasOwnProperty.call(symbols,name)) result.set(path,name);
+    if (path && typeof name==='string' && iconGlyph(name)) result.set(path,name);
   }
   return result;
 }

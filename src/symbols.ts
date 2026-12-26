@@ -1,4 +1,4 @@
-// SF Pro private-use characters. Persist symbol names so assignments stay portable.
+// Built-ins use stable keys. Custom icons are stored as the character itself.
 export const symbols: Record<string,string> = {
   'folder': '\u{100215}',
   'cube': '\u{100418}',
@@ -43,4 +43,71 @@ export const symbols: Record<string,string> = {
   'chart.bar': '\u{10043e}',
   'doc': '\u{100237}',
   'chevron.left.forwardslash.chevron.right': '\u{10065a}',
+  'dollarsign.circle': '\u{100597}',
+  'dollarsign.circle.fill': '\u{100598}',
+  'creditcard': '\u{10036f}',
+  'wallet.pass': '\u{1007fe}',
+  'eurosign.circle': '\u{1005a7}',
+  'percent': '\u{10063e}',
+  'chart.pie': '\u{100440}',
+  'chart.line.uptrend.xyaxis': '\u{100441}',
+  'building.columns': '\u{100928}',
+  'tag': '\u{1002e1}',
+  'bookmark': '\u{10025e}',
+  'flag': '\u{1002c9}',
+  'pin': '\u{1003a6}',
+  'paperplane': '\u{10021f}',
+  'envelope': '\u{100355}',
+  'archivebox': '\u{10022d}',
+  'checkmark.circle': '\u{100062}',
+  'target': '\u{10088a}',
+  'shippingbox': '\u{10041a}',
+  'bed.double': '\u{100669}',
+  'sofa': '\u{101432}',
+  'lamp.desk': '\u{1013b6}',
+  'key': '\u{1007d5}',
+  'lock': '\u{1003a0}',
+  'shield': '\u{100666}',
+  'scissors': '\u{100248}',
+  'paintpalette': '\u{100765}',
+  'airplane.departure': '\u{100df0}',
+  'tram': '\u{100746}',
+  'bus': '\u{100748}',
+  'ferry': '\u{100e05}',
+  'location': '\u{1002d1}',
+  'suitcase': '\u{100d89}',
+  'beach.umbrella': '\u{1012f8}',
+  'tent': '\u{1012e8}',
+  'backpack': '\u{1012f9}',
+  'sun.max': '\u{1001ad}',
+  'moon': '\u{1001b9}',
+  'cloud': '\u{1001c2}',
+  'snowflake': '\u{1001e5}',
+  'drop': '\u{100811}',
+  'flame': '\u{10066c}',
+  'bolt': '\u{1002e5}',
+  'tree': '\u{10176f}',
+  'mountain.2': '\u{1015dd}',
+  'stethoscope': '\u{10077e}',
+  'pills': '\u{100831}',
+  'figure.run': '\u{100433}',
+  'brain': '\u{100bd0}',
+  'trophy': '\u{10080f}',
+  'music.mic': '\u{10046b}',
+  'headphones': '\u{100448}',
+  'pianokeys': '\u{10038f}',
+  'printer': '\u{10039a}',
+  'cpu': '\u{100ae5}',
+  'network': '\u{100906}',
+  'terminal': '\u{100a7c}',
 };
+
+// Match one Unicode scalar, including SF Pro's supplementary private-use glyphs.
+export function isGlyph(value:string) {
+  return /^[\p{Co}\p{S}\p{P}\p{L}\p{N}]$/u.test(value);
+}
+
+export function iconGlyph(value:string) {
+  if (Object.prototype.hasOwnProperty.call(symbols,value)) return symbols[value];
+  return isGlyph(value) ? value : '';
+}
