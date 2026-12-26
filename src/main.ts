@@ -1,7 +1,7 @@
 import { BasesView, Plugin, TFolder, QueryController, type BasesEntryGroup } from 'obsidian';
 import { options, settings, type Settings } from './options';
 import { ink, project, today } from './model';
-import { geometry, inset, rows } from './layout';
+import { geometry, rows } from './layout';
 import { Card } from './card';
 
 import { FolderSettings, IconPicker } from './picker';
@@ -114,7 +114,6 @@ class Grid extends BasesView {
     const s = this.s = settings(this.config);
     const style = this.root.style;
     style.setProperty('--pc-scale',String(s.textScale));
-    style.setProperty('--pc-inset',inset+'px');
     style.setProperty('--pc-radius',s.radius+'px');
     style.setProperty('--pc-stripes',String(s.stripeOpacity));
     style.setProperty('--pc-opacity',String(s.opacity));
@@ -142,6 +141,9 @@ class Grid extends BasesView {
     const font = parseFloat(doc.defaultView!.getComputedStyle(this.surface).fontSize);
     const g = geometry(this.surface.clientWidth,font,s);
     const style = this.surface.style;
+    style.setProperty('--pc-inset',g.inset+'px');
+    style.setProperty('--pc-left',g.left+'px');
+    style.setProperty('--pc-gap-to-image',g.gapToImage+'px');
     style.setProperty('--pc-lines',String(g.lines));
     style.setProperty('--pc-no-priority',String(g.withoutPriority));
     style.setProperty('--pc-no-deadline',String(g.withoutDeadline));

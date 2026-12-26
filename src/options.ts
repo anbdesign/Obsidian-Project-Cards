@@ -39,13 +39,14 @@ const fields = [
   property('image','note.Image'), property('statusProperty','note.status'),
   property('deadlineProperty','note.deadline'), property('priorityProperty','note.priority')
 ];
+const defaultHeight = 144;
 const heights = [144,166,192,224,256];
 const heightOption:BasesOptions = {
-  type:'dropdown', key:'cardHeight', displayName:labels.cardHeight, default:'auto',
+  type:'dropdown', key:'cardHeight', displayName:labels.cardHeight, default:String(defaultHeight),
   options:{auto:'Automatic', ...Object.fromEntries(heights.map(px=>[String(px),px+' px']))}
 };
 const layout = [
-  slider('inlineWidth',436,280,640,5), heightOption, slider('textScale',100,80,130,5),
+  slider('inlineWidth',436,280,640,5), heightOption, slider('textScale',85,80,130,5),
   toggle('squareCover',false), text('inlineRatio','1:1'), slider('radius',46,0,64),
   slider('gap',24,0,48), toggle('showPriority'), toggle('showDeadline')
 ];
@@ -91,7 +92,8 @@ export function settings(config: BasesViewConfig) {
     return /^#[0-9a-f]{6}$/i.test(str(k)) ? str(k) : String(definitions.get(k)!.default);
   }
   const [w,h=1] = str('inlineRatio').split(/[:/]/).map(Number);
-  const height = Number(config.get('cardHeight'));
+  const selectedHeight = config.get('cardHeight');
+  const height = Number(selectedHeight);
   const urgent = number('urgent');
   const mode = config.get('coverMode');
   const rootPath = config.get('categoryRoot');
@@ -103,7 +105,7 @@ export function settings(config: BasesViewConfig) {
     priority: config.getAsPropertyId('priorityProperty') ?? 'note.priority' as const,
     deadline: config.getAsPropertyId('deadlineProperty') ?? 'note.deadline' as const,
     active: str('activeValue').toLowerCase(), blocked: str('blockedValue').toLowerCase(),
-    height:heights.includes(height) ? height : 0,
+    height:selectedHeight==='auto' ? 0 : heights.includes(height) ? height : defaultHeight,
     textScale:number('textScale')/100, squareCover:config.get('squareCover')===true,
     width:number('inlineWidth'), gap:number('gap'), radius:number('radius'),
     ratio:w/h >= 0.4 && w/h <= 4 ? w/h : 1,

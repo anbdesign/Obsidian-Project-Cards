@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { countdown, ink, today, project } from './src/model';
-import { geometry, inset, rows } from './src/layout';
+import { geometry, rows } from './src/layout';
 import { settings } from './src/options';
 
 const config = (fields={})=>settings({get:k=>fields[k],getAsPropertyId:k=>fields[k]} as any);
@@ -73,8 +73,8 @@ assert.equal(folderIcon('Work/Alpha/B/C/D.md','',icons),'heart');
 assert.equal(folderIcon('Demo/Projects/A/B.md','Demo',icons),'cube');
 assert.equal(folderIcon('A.md','',icons),'folder');
 assert.deepEqual([-2,-1,0,1,5].map(remaining),['2 days overdue','1 day overdue','Today','Tomorrow','5 days left']);
-assert.equal(geometry(436,13,s).coverHeight,144);
-assert.equal(geometry(436,13,s).height,166);
+assert.equal(geometry(436,13,s).coverHeight,130);
+assert.equal(geometry(436,13,s).height,144);
 assert.equal(new Set(Object.values(symbols)).size,43);
 for (const glyph of Object.values(symbols)) {
   assert.equal([...glyph].length,1);
@@ -87,17 +87,20 @@ for (const [width,columns] of [[296,1],[632,2],[628,1]] as const) {
   for (const ratio of [0.4,1,4]) {
     const g=geometry(width,17,{...s,width:target,ratio,gap:24});
     assert.equal(g.columns,columns);
-    assert.equal(g.coverHeight,g.height-2*inset);
+    assert.equal(g.coverHeight,g.height-2*g.inset);
     assert.ok(g.coverWidth<=g.cardWidth-190);
-    if (width===628 && ratio===1) assert.equal(g.coverWidth,170);
+    if (width===628 && ratio===1) assert.equal(g.coverWidth,130);
   }
 }
 console.log('Mobile one- and two-column cover sizing passed.');
 
 assert.equal(s.squareCover,false);
-assert.equal(s.height,0);
-assert.equal(s.textScale,1);
-assert.equal(config({cardHeight:'bogus'}).height,0);
+assert.equal(s.height,144);
+assert.equal(geometry(436,17,config({cardHeight:'auto'})).height,192);
+assert.equal(config({textScale:100}).textScale,1);
+assert.deepEqual([144,166,192,224,256].map(height=>geometry(436,17,{...s,height}).inset),[7,9,10,13,15]);
+assert.equal(s.textScale,0.85);
+assert.equal(config({cardHeight:'bogus'}).height,144);
 assert.equal(config({textScale:200}).textScale,1.3);
 for (const height of [144,166,192,224,256]) {
   for (const width of [280,320,436,630]) {
@@ -106,8 +109,8 @@ for (const height of [144,166,192,224,256]) {
       const g=geometry(width,17,prefs);
       assert.equal(g.height,height);
       assert.equal(g.pitch,height+prefs.gap);
-      assert.equal(g.coverHeight,squareCover ? g.coverWidth : height-2*inset);
-      assert.ok(g.coverHeight<=height-2*inset);
+      assert.equal(g.coverHeight,squareCover ? g.coverWidth : height-2*g.inset);
+      assert.ok(g.coverHeight<=height-2*g.inset);
       assert.ok(g.lines>=1 && g.lines<=3);
     }
   }

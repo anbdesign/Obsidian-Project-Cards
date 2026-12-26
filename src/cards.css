@@ -41,7 +41,7 @@
 .pc-grid a.pc-card {
   --paper:var(--pc-paper);
   position:absolute; display:flex; align-items:center; box-sizing:border-box;
-  padding:var(--pc-inset) var(--pc-inset) var(--pc-inset) 23px; gap:18px; overflow:hidden;
+  padding:var(--pc-inset) var(--pc-inset) var(--pc-inset) var(--pc-left); gap:var(--pc-gap-to-image); overflow:hidden;
   container-type:inline-size;
   background:var(--paper); color:var(--pc-text); border-radius:var(--pc-radius);
   box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 5%,transparent),var(--pc-shadow);
@@ -98,6 +98,15 @@
 .pc-count {
   min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   background:var(--tone); color:var(--ink); padding:0 6px; border-radius:6px;
+}
+.pc-grid .pc-blocked .pc-priority {
+  color:var(--pc-dim);
+  font-weight:700;
+}
+.pc-blocked .pc-due { color:var(--pc-dim); font-weight:600; }
+.pc-blocked .pc-count {
+  background:color-mix(in srgb,var(--tone) 13%,var(--paper));
+  color:var(--pc-muted);
 }
 .pc-cover { position:relative; flex:none; height:var(--pc-photo-height); width:var(--pc-photo-width); }
 .pc-photo {
