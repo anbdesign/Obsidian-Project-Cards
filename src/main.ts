@@ -113,6 +113,7 @@ class Grid extends BasesView {
     this.groups = this.data.groupedData;
     const s = this.s = settings(this.config);
     const style = this.root.style;
+    this.root.classList.toggle('pc-obsidian-font',s.useObsidianFont);
     style.setProperty('--pc-scale',String(s.textScale));
     style.setProperty('--pc-radius',s.radius+'px');
     style.setProperty('--pc-stripes',String(s.stripeOpacity));

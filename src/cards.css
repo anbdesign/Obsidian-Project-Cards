@@ -91,6 +91,10 @@
   letter-spacing:-.15px; line-height:calc(20px * var(--pc-scale));
 }
 .pc-date { font:500 calc(14px * var(--pc-scale))/calc(20px * var(--pc-scale)) PCDM,system-ui,sans-serif; white-space:nowrap; }
+/* Keep each role's weight and size, including blocked cards. Icons use SF Pro. */
+.pc-grid.pc-obsidian-font :is(.pc-body,.pc-title,.pc-date) {
+  font-family:var(--font-text,var(--font-interface,system-ui)),sans-serif;
+}
 .pc-date::before { content:'·'; color:var(--pc-dim); margin-right:8px; }
 .pc-due[data-tone="urgent"] { --tone:var(--pc-urgent); --ink:var(--pc-urgent-ink); }
 .pc-due[data-tone="soon"] { --tone:var(--pc-soon); --ink:var(--pc-soon-ink); }
@@ -112,6 +116,12 @@
 .pc-photo {
   position:absolute; inset:0; border-radius:max(0px,var(--pc-radius) - var(--pc-inset));
   background:var(--pc-tile); overflow:hidden;
+}
+/* The photo wrapper clips the image and blocked stripes to the same contour. */
+@supports (corner-shape: superellipse(1.5)) {
+  .pc-grid a.pc-card, .pc-grid .pc-photo {
+    corner-shape:superellipse(1.5);
+  }
 }
 /* Override note themes that size embedded images by their natural aspect ratio. */
 .pc-grid .pc-card .pc-photo > img:not([hidden]) {

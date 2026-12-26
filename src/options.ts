@@ -4,6 +4,7 @@ const labels = {
   coverMode: 'Cover source', categoryRoot: 'Category parent folder',
   image: 'Image', statusProperty: 'Status', priorityProperty: 'Priority', deadlineProperty: 'Deadline',
   activeValue: 'Active value', blockedValue: 'Blocked value', inlineWidth: 'Target width (px)',
+  useObsidianFont:'Use Obsidian text font',
   cardHeight:'Card height', textScale:'Text size (%)', squareCover:'Force square image',
   inlineRatio: 'Cover ratio (width:height)', radius: 'Corner radius', gap: 'Spacing',
   stripeOpacity: 'Blocked stripe opacity (%)',
@@ -46,7 +47,8 @@ const heightOption:BasesOptions = {
   options:{auto:'Automatic', ...Object.fromEntries(heights.map(px=>[String(px),px+' px']))}
 };
 const layout = [
-  slider('inlineWidth',436,280,640,5), heightOption, slider('textScale',85,80,130,5),
+  slider('inlineWidth',436,280,640,5), heightOption,
+  toggle('useObsidianFont',false), slider('textScale',85,80,130,5),
   toggle('squareCover',false), text('inlineRatio','1:1'), slider('radius',46,0,64),
   slider('gap',24,0,48), toggle('showPriority'), toggle('showDeadline')
 ];
@@ -106,6 +108,7 @@ export function settings(config: BasesViewConfig) {
     deadline: config.getAsPropertyId('deadlineProperty') ?? 'note.deadline' as const,
     active: str('activeValue').toLowerCase(), blocked: str('blockedValue').toLowerCase(),
     height:selectedHeight==='auto' ? 0 : heights.includes(height) ? height : defaultHeight,
+    useObsidianFont:config.get('useObsidianFont')===true,
     textScale:number('textScale')/100, squareCover:config.get('squareCover')===true,
     width:number('inlineWidth'), gap:number('gap'), radius:number('radius'),
     ratio:w/h >= 0.4 && w/h <= 4 ? w/h : 1,

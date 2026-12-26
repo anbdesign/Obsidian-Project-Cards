@@ -13,6 +13,8 @@ The plugin uses your existing Base filters and sorting. Make sure filters includ
 
 The inline layout defaults to a 436 px target width. Covers fill the available height with an inset that scales from 7 to 15 px with card height. Narrow cards crop the image from the center to preserve room for text. Adjust these in Layout. Older vertical card width and ratio settings no longer apply.
 
+Cards and covers use `corner-shape: superellipse(1.5)` when supported. Other devices keep the standard rounded corners. The corner radius setting controls both styles.
+
 ## Folder icons
 
 Right-click a folder in Files and choose **Project Cards folder icon…**, or open **Settings → Project Cards** and choose a folder. Select one of 43 SF Symbols. The closest explicit folder assignment applies to every note below it. Reset an assignment to inherit again. Assignments are saved in the plugin’s data.json and follow folder renames while the plugin is running. With no assignment, familiar categories such as Projects, Plans & Trips and Health & Fitness have default symbols. Other folders use the folder symbol.
@@ -35,6 +37,7 @@ Open the view selector and choose the chevron beside the view. Options are store
 - **Properties** maps the cover, status, deadline and priority. Defaults are Image, status, deadline and priority. A cover can be a local filename, vault path, wikilink or embed. No remote requests are made. Choose a date property or an ISO date formula for deadlines. Titles use note filenames. Click a card to open the note, or Command-click to open in another tab.
 - **Layout** sets target width, width to height ratio (e.g. 4:3 or 16:9), radius, spacing and priority and deadline visibility. Columns can shrink up to 6% to fit, or further for a single narrow column.
   - **Card height** defaults to 144 px. Automatic follows the interface font size. Fixed heights are 144, 166, 192, 224 and 256 px.
+  - **Use Obsidian text font** follows the text font selected in Obsidian’s Appearance settings. Leave it off for Nunito and DM Sans. Both modes request the same weights, including lighter weights on blocked cards. Fonts with limited weights may use the closest available style. Folder icons always use SF Pro.
   - **Text size (%)** scales the title, priority, countdown and date together from 80% to 130%. The default is 85%. Shorter cards can show fewer title lines.
   - **Force square image** is off by default. Turn it on to center a square cover vertically and override the cover ratio. Turning it off restores the saved ratio.
 - **Status** matches values without case sensitivity. An active value takes precedence when both match. Unrecognized or missing values use the normal appearance. Blocked cards use a gray priority label and a light tint of the configured countdown color. Adjust Blocked stripe opacity to add texture (off by default). Group headings matching either configured value are suppressed.

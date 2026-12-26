@@ -1,10 +1,17 @@
 import assert from 'node:assert/strict';
 import { countdown, ink, today, project } from './src/model';
 import { geometry, rows } from './src/layout';
-import { settings } from './src/options';
+import { options, settings } from './src/options';
 
 const config = (fields={})=>settings({get:k=>fields[k],getAsPropertyId:k=>fields[k]} as any);
 const s=config();
+assert.equal(s.useObsidianFont,false);
+assert.equal(config({useObsidianFont:true}).useObsidianFont,true);
+assert.equal(config({useObsidianFont:false}).useObsidianFont,false);
+const layoutOptions=options({get:()=>undefined} as any).find(group=>group.displayName==='Layout');
+const fontToggle=layoutOptions?.items.find(item=>item.key==='useObsidianFont');
+assert.equal(fontToggle?.type,'toggle');
+assert.equal(fontToggle?.default,false);
 const current=today(new Date(2026,2,7,23,59));
 for (const [delta,tone] of [[-2,'urgent'],[0,'urgent'],[1,'urgent'],[2,'soon'],[7,'soon'],[8,'neutral']] as const) {
   assert.deepEqual(countdown('2026-03-'+String(7+delta).padStart(2,'0'),current,s),{days:delta,tone,ordinal:current+delta});
