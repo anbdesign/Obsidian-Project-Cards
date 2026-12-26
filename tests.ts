@@ -7,21 +7,21 @@ const config = (fields={})=>settings({get:k=>fields[k],getAsPropertyId:k=>fields
 const s=config();
 const current=today(new Date(2026,2,7,23,59));
 for (const [delta,tone] of [[-2,'urgent'],[0,'urgent'],[1,'urgent'],[2,'soon'],[7,'soon'],[8,'neutral']] as const) {
-  assert.deepEqual(countdown('2026-03-'+String(7+delta).padStart(2,'0'),current,s),{days:delta,tone});
+  assert.deepEqual(countdown('2026-03-'+String(7+delta).padStart(2,'0'),current,s),{days:delta,tone,ordinal:current+delta});
 }
 for (const raw of ['','null','2026-02-29','2026-13-01','text']) assert.equal(countdown(raw,current,s),undefined);
 assert.equal(countdown('2026-03-10T16:00',current,config({urgent:3}))?.tone,'urgent');
 assert.equal(ink('#FFFFFF'),'#000');
 assert.equal(ink('#000000'),'#fff');
 assert.equal(config({urgentColor:'bad'}).colors.urgent,s.colors.urgent);
-assert.equal(config({ratio:'16:9'}).ratio,16/9);
+assert.equal(config({inlineRatio:'16:9'}).ratio,16/9);
 const sample = {file:{path:'A.md',basename:'A'},getValue:k=>({'note.stage':'Waiting','formula.Image':'![[Cover.png|200]]','note.priority':'2','note.deadline':'2026-03-07'})[k]};
 const mock = {metadataCache:{getFirstLinkpathDest:x=>x},vault:{getResourcePath:x=>x}};
 const mapped = config({statusProperty:'note.stage',blockedValue:'waiting',image:'formula.Image',showPriority:false,showDeadline:false});
 assert.deepEqual(project(mock,sample,mapped,current),{path:'A.md',title:'A',image:'Cover.png',blocked:true,priority:'',due:undefined});
 for(const width of [220,300,355,370,748,814,1280]) {
   const g=geometry(width,13,s);
-  if(width===300) assert.equal(g.columns,2);
+  if(width===300) assert.equal(g.columns,1);
   assert.ok(g.columns*g.cardWidth+(g.columns-1)*s.gap<=width+0.01);
   const count=10000;
   const height=Math.ceil(count/g.columns)*g.pitch;
@@ -57,5 +57,27 @@ for (const [folder,name] of Object.entries({
 })) assert.equal(auto(folder+'/A.md',[]),name+'.png');
 console.log('Automatic covers, category fallbacks and overrides passed.');
 
-assert.equal(config().stripeOpacity,0.15);
+assert.equal(config().stripeOpacity,0);
 assert.equal(config({stripeOpacity:0}).stripeOpacity,0);
+
+import { folderIcon } from './src/folders';
+import { remaining } from './src/card';
+import { symbols } from './src/symbols';
+const icons = new Map([['Work','heart'],['Work/Alpha','airplane']]);
+assert.equal(folderIcon('Work/X.md','',icons),'heart');
+assert.equal(folderIcon('Work/Alpha/B/C/D.md','',icons),'airplane');
+assert.equal(folderIcon('Work/Alphabet/X.md','',icons),'heart');
+assert.equal(folderIcon('Working/X.md','',icons),'folder');
+icons.delete('Work/Alpha');
+assert.equal(folderIcon('Work/Alpha/B/C/D.md','',icons),'heart');
+assert.equal(folderIcon('Demo/Projects/A/B.md','Demo',icons),'cube');
+assert.equal(folderIcon('A.md','',icons),'folder');
+assert.deepEqual([-2,-1,0,1,5].map(remaining),['2 days overdue','1 day overdue','Today','Tomorrow','5 days left']);
+assert.equal(geometry(436,13,s).coverHeight,144);
+assert.equal(geometry(436,13,s).height,166);
+assert.equal(new Set(Object.values(symbols)).size,43);
+for (const glyph of Object.values(symbols)) {
+  assert.equal([...glyph].length,1);
+  assert.ok(glyph.codePointAt(0)! >= 0x100000 && glyph.codePointAt(0)! <= 0x10fffd);
+}
+console.log(Object.keys(symbols).length+' SF Symbols, inherited icons, overrides and dates passed.');

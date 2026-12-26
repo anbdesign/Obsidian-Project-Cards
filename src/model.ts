@@ -13,7 +13,7 @@ export function countdown(raw:string, current:number, {urgent,soon}:Pick<Setting
   const date = day(y,m-1,d);
   if (new Date(date*86400000).toISOString().slice(0,10)!==raw.slice(0,10)) return;
   const days = date-current;
-  return { days, tone:days<=urgent?'urgent':days<=soon?'soon':'neutral' };
+  return { days, ordinal:date, tone:days<=urgent?'urgent':days<=soon?'soon':'neutral' };
 }
 export function ink(hex:string) {
   const [r,g,b] = hex.slice(1).match(/../g)!.map(pair=>{

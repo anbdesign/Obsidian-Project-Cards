@@ -1,16 +1,55 @@
-import { BasesView, Plugin, QueryController, type BasesEntryGroup } from 'obsidian';
+import { BasesView, Plugin, TFolder, QueryController, type BasesEntryGroup } from 'obsidian';
 import { options, settings, type Settings } from './options';
 import { ink, project, today } from './model';
 import { geometry, rows } from './layout';
 import { Card } from './card';
 
+import { FolderSettings, IconPicker } from './picker';
+import { folderIcon, type Assignments } from './folders';
+import { symbols } from './symbols';
+
 const type = 'project-cards';
 
 export default class ProjectCards extends Plugin {
-  onload() {
+  icons:Assignments = new Map();
+  listeners = new Set<()=>void>();
+
+  async assign(path:string, icon?:string) {
+    if (icon) this.icons.set(path,icon);
+    else this.icons.delete(path);
+    await this.persist();
+  }
+
+  private async persist() {
+    for (const refresh of this.listeners) refresh();
+    await this.saveData({icons:Object.fromEntries(this.icons)});
+  }
+
+  async onload() {
+    const data = await this.loadData();
+    for (const [path,name] of Object.entries(data?.icons ?? {})) {
+      if (typeof name==='string' && Object.hasOwnProperty.call(symbols,name)) this.icons.set(path,name);
+    }
+    this.addSettingTab(new FolderSettings(this.app,this));
+    this.registerEvent(this.app.workspace.on('file-menu',(menu,file)=>{
+      if (file instanceof TFolder && !file.isRoot()) menu.addItem(item=>item
+        .setTitle('Project Cards folder icon…')
+        .onClick(()=>new IconPicker(this,file.path,()=>{}).open()));
+    }));
+    this.registerEvent(this.app.vault.on('rename',(file,old)=>{
+      if (!(file instanceof TFolder)) return;
+      let changed = false;
+      for (const [path,name] of [...this.icons]) {
+        if (path!==old && !path.startsWith(old+'/')) continue;
+        this.icons.delete(path);
+        this.icons.set(file.path+path.slice(old.length),name);
+        changed = true;
+      }
+      if (changed) void this.persist();
+    }));
     this.registerBasesView(type,{
       name:'Project Cards',icon:'lucide-panels-top-left',options,
-      factory:(controller,parent)=>new Grid(controller,parent)
+      factory:(controller,parent)=>new Grid(controller,parent,this)
     });
   }
 }
@@ -29,8 +68,11 @@ class Grid extends BasesView {
   private dirty = false;
   private lastSize = '';
 
-  constructor(controller:QueryController,parent:HTMLElement) {
+  constructor(controller:QueryController,parent:HTMLElement,private plugin:ProjectCards) {
     super(controller);
+    const refreshIcons = ()=>this.schedule(true);
+    plugin.listeners.add(refreshIcons);
+    this.register(()=>plugin.listeners.delete(refreshIcons));
     this.root = parent.createDiv('pc-grid');
     this.surface = this.root.createDiv('pc-surface');
     const doc = parent.ownerDocument;
@@ -123,7 +165,8 @@ class Grid extends BasesView {
         const key = index+'|'+entry.file.path;
         const old = this.cards.get(key);
         const card = old ?? new Card(doc);
-        if (!old || this.dirty) card.update(project(this.app,entry,s,this.current));
+        if (!old || this.dirty) card.update(project(this.app,entry,s,this.current),
+          folderIcon(entry.file.path,s.categoryRoot,this.plugin.icons));
         cards.set(key,card);
         if (old && !this.dirty && !resized) continue;
         const el = card.el;
@@ -132,6 +175,7 @@ class Grid extends BasesView {
         el.style.width = g.cardWidth+'px';
         el.style.height = g.height+'px';
         el.style.setProperty('--pc-cover',g.coverHeight+'px');
+        el.style.setProperty("--pc-photo-width",Math.round(g.coverHeight*s.ratio)+"px");
         if (!old) this.surface.append(el);
       }
       top+=total*g.pitch;

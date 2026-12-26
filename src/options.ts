@@ -3,8 +3,8 @@ import type { BasesAllOptions, BasesOptions, BasesViewConfig } from 'obsidian';
 const labels = {
   coverMode: 'Cover source', categoryRoot: 'Category parent folder',
   image: 'Image', statusProperty: 'Status', priorityProperty: 'Priority', deadlineProperty: 'Deadline',
-  activeValue: 'Active value', blockedValue: 'Blocked value', cardWidth: 'Target width (px)',
-  ratio: 'Cover ratio (width:height)', radius: 'Corner radius', gap: 'Spacing',
+  activeValue: 'Active value', blockedValue: 'Blocked value', inlineWidth: 'Target width (px)',
+  inlineRatio: 'Cover ratio (width:height)', radius: 'Corner radius', gap: 'Spacing',
   stripeOpacity: 'Blocked stripe opacity (%)',
   opacity: 'Blocked opacity (%)', saturation: 'Blocked saturation (%)',
   showPriority: 'Show priority', showDeadline: 'Show deadline',
@@ -39,13 +39,13 @@ const fields = [
   property('deadlineProperty','note.deadline'), property('priorityProperty','note.priority')
 ];
 const layout = [
-  slider('cardWidth',150,100,400,5), text('ratio','4:3'), slider('radius',12,0,32),
-  slider('gap',10,0,32), toggle('showPriority'), toggle('showDeadline')
+  slider('inlineWidth',436,280,640,5), text('inlineRatio','1:1'), slider('radius',46,0,64),
+  slider('gap',24,0,48), toggle('showPriority'), toggle('showDeadline')
 ];
 const status = [
   text('activeValue','active'), text('blockedValue','blocked'),
   slider('opacity',50,0,100), slider('saturation',30,0,100),
-  slider('stripeOpacity',15,0,100)
+  slider('stripeOpacity',0,0,100)
 ];
 const deadlines = [
   slider('urgent',1,0,30), slider('soon',7,1,90),
@@ -82,7 +82,7 @@ export function settings(config: BasesViewConfig) {
   function color(k:Key) {
     return /^#[0-9a-f]{6}$/i.test(str(k)) ? str(k) : String(definitions.get(k)!.default);
   }
-  const [w,h=1] = str('ratio').split(/[:/]/).map(Number);
+  const [w,h=1] = str('inlineRatio').split(/[:/]/).map(Number);
   const urgent = number('urgent');
   const mode = config.get('coverMode');
   const rootPath = config.get('categoryRoot');
@@ -94,8 +94,8 @@ export function settings(config: BasesViewConfig) {
     priority: config.getAsPropertyId('priorityProperty') ?? 'note.priority' as const,
     deadline: config.getAsPropertyId('deadlineProperty') ?? 'note.deadline' as const,
     active: str('activeValue').toLowerCase(), blocked: str('blockedValue').toLowerCase(),
-    width:number('cardWidth'), gap:number('gap'), radius:number('radius'),
-    ratio:w/h >= 0.4 && w/h <= 4 ? w/h : 4/3,
+    width:number('inlineWidth'), gap:number('gap'), radius:number('radius'),
+    ratio:w/h >= 0.4 && w/h <= 4 ? w/h : 1,
     stripeOpacity:number('stripeOpacity')/100,
     opacity:number('opacity')/100, saturation:number('saturation')/100,
     showPriority:config.get('showPriority') !== false, showDeadline:config.get('showDeadline') !== false,

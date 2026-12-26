@@ -2,8 +2,16 @@
   "name": "project-cards",
   "private": true,
   "scripts": {
-    "build": "tsc --noEmit && esbuild src/main.ts --bundle --external:obsidian --format=cjs --target=es2020 --outfile=main.js",
+    "build": "tsc --noEmit && esbuild src/main.ts --bundle --external:obsidian --format=cjs --target=es2020 --outfile=main.js && node styles.cjs",
     "test": "esbuild tests.ts --bundle --platform=node --outfile=tests.cjs && node tests.cjs"
   },
-  "devDependencies": {"obsidian":"1.16.0","esbuild":"0.25.5","typescript":"5.8.3"}
+  "devDependencies": {
+    "esbuild": "0.25.5",
+    "obsidian": "1.16.0",
+    "typescript": "5.8.3"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource-variable/nunito": "^6.0.0"
+  }
 }

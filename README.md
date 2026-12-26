@@ -11,6 +11,12 @@ A compact image grid for Obsidian Bases. Track priorities and deadlines while ke
 
 The plugin uses your existing Base filters and sorting. Make sure filters include any blocked projects you want to see. The default note properties are `Image`, `status`, `priority` and `deadline`. No changes to notes are required.
 
+The inline layout defaults to a 436 px target width and square covers. Adjust these in Layout. Older vertical card width and ratio settings no longer apply.
+
+## Folder icons
+
+Right-click a folder in Files and choose **Project Cards folder icon…**, or open **Settings → Project Cards** and choose a folder. Select one of 43 SF Symbols. The closest explicit folder assignment applies to every note below it. Reset an assignment to inherit again. Assignments are saved in the plugin’s data.json and follow folder renames while the plugin is running. With no assignment, familiar categories such as Projects, Plans & Trips and Health & Fitness have default symbols. Other folders use the folder symbol.
+
 ## Automatic covers
 
 Under **Properties → Cover source**, keep **Image property or formula** for existing views, or select an automatic mode. Both automatic modes use a valid local `Image` property first, then try the first resolvable local image embed in note order, then the category cover.
@@ -27,13 +33,15 @@ The plugin reads cached embeds for visible cards and nearby rows. It does not re
 Open the view selector and choose the chevron beside the view. Options are stored on this view in the Base. On a new Base, add the Project Cards layout and select your image property or formula.
 
 - **Properties** maps the cover, status, deadline and priority. Defaults are Image, status, deadline and priority. A cover can be a local filename, vault path, wikilink or embed. No remote requests are made. Choose a date property or an ISO date formula for deadlines. Titles use note filenames. Click a card to open the note, or Command-click to open in another tab.
-- **Layout** sets target width, width to height ratio (e.g. 4:3 or 16:9), radius, spacing and overlay visibility. Columns can shrink up to 6% to fit, or further for a single narrow column.
-- **Status** matches values without case sensitivity. An active value takes precedence when both match. Unrecognized or missing values use the normal appearance. Blocked covers have diagonal stripes. Adjust **Blocked stripe opacity** from 15% to taste, or set it to 0% to hide the stripes. Priority and countdown overlays stay at full strength. Group headings matching either configured value are suppressed.
-- **Countdown** uses inclusive cutoffs for urgent and soon (1 and 7 days by default). Overdue values are negative. Use six-digit hex colors including the #. Text switches between black and white for contrast. A local midnight timer and app focus refresh the day count.
+- **Layout** sets target width, width to height ratio (e.g. 4:3 or 16:9), radius, spacing and priority and deadline visibility. Columns can shrink up to 6% to fit, or further for a single narrow column.
+- **Status** matches values without case sensitivity. An active value takes precedence when both match. Unrecognized or missing values use the normal appearance. Adjust Blocked stripe opacity to add texture (off by default). Group headings matching either configured value are suppressed.
+- **Countdown** uses inclusive cutoffs for urgent and soon (1 and 7 days by default). Overdue dates show the number of days past due. Use six-digit hex colors including the #. Text switches between black and white for contrast. A local midnight timer and app focus refresh the day count.
 
 ## Development
 
 Run `npm ci`, `npm run build` and `npm test` in this folder. Reload the plugin and reopen the Base. A manual installation needs only manifest.json, main.js and styles.css in the project-cards plugin directory.
+
+The build embeds the Latin subsets of Nunito and DM Sans with their licenses in styles.css. Edit src/cards.css to change styles. Folder badges and the icon picker use SF Pro private-use glyphs. Devices need a compatible SF Pro installation to display them. The mapping is in src/symbols.ts.
 
 The [Bases developer guide](https://docs.obsidian.md/plugins/guides/bases-view) describes registration, data updates and settings. Native options provide text inputs for colors and aspect ratio. Bases owns queries, sorting, grouping and formula evaluation. The view reads evaluated values and resolves local images via the metadata cache. It never edits notes.
 
