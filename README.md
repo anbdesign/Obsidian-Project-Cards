@@ -34,6 +34,9 @@ Open the view selector and choose the chevron beside the view. Options are store
 
 - **Properties** maps the cover, status, deadline and priority. Defaults are Image, status, deadline and priority. A cover can be a local filename, vault path, wikilink or embed. No remote requests are made. Choose a date property or an ISO date formula for deadlines. Titles use note filenames. Click a card to open the note, or Command-click to open in another tab.
 - **Layout** sets target width, width to height ratio (e.g. 4:3 or 16:9), radius, spacing and priority and deadline visibility. Columns can shrink up to 6% to fit, or further for a single narrow column.
+  - **Card height** defaults to Automatic, which follows the interface font size. Fixed heights are 144, 166, 192, 224 and 256 px.
+  - **Text size (%)** scales the title, priority, countdown and date together from 80% to 130%. The default is 100%. Shorter cards can show fewer title lines.
+  - **Force square image** is off by default. Turn it on to center a square cover vertically and override the cover ratio. Turning it off restores the saved ratio.
 - **Status** matches values without case sensitivity. An active value takes precedence when both match. Unrecognized or missing values use the normal appearance. Adjust Blocked stripe opacity to add texture (off by default). Group headings matching either configured value are suppressed.
 - **Countdown** uses inclusive cutoffs for urgent and soon (1 and 7 days by default). Overdue dates show the number of days past due. Use six-digit hex colors including the #. Text switches between black and white for contrast. A local midnight timer and app focus refresh the day count.
 

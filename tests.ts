@@ -85,7 +85,7 @@ console.log(Object.keys(symbols).length+' SF Symbols, inherited icons, overrides
 for (const [width,columns] of [[296,1],[632,2],[628,1]] as const) {
   const target = columns===2 ? 296 : 436;
   for (const ratio of [0.4,1,4]) {
-    const g=geometry(width,17,{width:target,ratio,gap:24});
+    const g=geometry(width,17,{...s,width:target,ratio,gap:24});
     assert.equal(g.columns,columns);
     assert.equal(g.coverHeight,g.height-2*inset);
     assert.ok(g.coverWidth<=g.cardWidth-190);
@@ -93,3 +93,23 @@ for (const [width,columns] of [[296,1],[632,2],[628,1]] as const) {
   }
 }
 console.log('Mobile one- and two-column cover sizing passed.');
+
+assert.equal(s.squareCover,false);
+assert.equal(s.height,0);
+assert.equal(s.textScale,1);
+assert.equal(config({cardHeight:'bogus'}).height,0);
+assert.equal(config({textScale:200}).textScale,1.3);
+for (const height of [144,166,192,224,256]) {
+  for (const width of [280,320,436,630]) {
+    for (const squareCover of [true,false]) {
+      const prefs=config({cardHeight:String(height),squareCover,inlineRatio:'16:9',textScale:130});
+      const g=geometry(width,17,prefs);
+      assert.equal(g.height,height);
+      assert.equal(g.pitch,height+prefs.gap);
+      assert.equal(g.coverHeight,squareCover ? g.coverWidth : height-2*inset);
+      assert.ok(g.coverHeight<=height-2*inset);
+      assert.ok(g.lines>=1 && g.lines<=3);
+    }
+  }
+}
+console.log('Height presets, text scale and square image settings passed.');

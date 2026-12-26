@@ -1,7 +1,7 @@
 {
   "id": "project-cards",
   "name": "Project Cards",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "minAppVersion": "1.10.3",
   "description": "Browse projects in a compact Bases grid with local covers, priority and time remaining.",
   "author": "Project Cards",

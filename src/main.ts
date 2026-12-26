@@ -113,6 +113,7 @@ class Grid extends BasesView {
     this.groups = this.data.groupedData;
     const s = this.s = settings(this.config);
     const style = this.root.style;
+    style.setProperty('--pc-scale',String(s.textScale));
     style.setProperty('--pc-inset',inset+'px');
     style.setProperty('--pc-radius',s.radius+'px');
     style.setProperty('--pc-stripes',String(s.stripeOpacity));
@@ -140,6 +141,11 @@ class Grid extends BasesView {
     const doc = this.root.ownerDocument;
     const font = parseFloat(doc.defaultView!.getComputedStyle(this.surface).fontSize);
     const g = geometry(this.surface.clientWidth,font,s);
+    const style = this.surface.style;
+    style.setProperty('--pc-lines',String(g.lines));
+    style.setProperty('--pc-no-priority',String(g.withoutPriority));
+    style.setProperty('--pc-no-deadline',String(g.withoutDeadline));
+    style.setProperty('--pc-photo-height',g.coverHeight+'px');
     const scroll = this.root.scrollTop, viewport = this.root.clientHeight;
     const size = [g.columns,g.cardWidth,g.height,s.gap].join('/');
     const resized = this.lastSize !== size;
