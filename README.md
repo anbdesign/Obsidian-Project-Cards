@@ -17,7 +17,11 @@ Cards and covers use `corner-shape: superellipse(1.5)` when supported. Other dev
 
 ## Folder icons
 
-Right-click a folder in Files and choose **Project Cards folder icon…**, or open **Settings → Project Cards** and choose a folder. Select one of 43 SF Symbols. The closest explicit folder assignment applies to every note below it. Reset an assignment to inherit again. Assignments are saved in the plugin’s data.json and follow folder renames while the plugin is running. With no assignment, familiar categories such as Projects, Plans & Trips and Health & Fitness have default symbols. Other folders use the folder symbol.
+Right-click a folder in Files and choose **Project Cards folder icon…**, or open **Settings → Project Cards** and type a folder name or part of its path. Choose a matching path from the suggestions. Select one of 43 SF Symbols. The closest explicit folder assignment applies to every note below it. Reset an assignment to inherit again. Assignments are saved in the plugin’s data.json and follow folder renames while the plugin is running. With no assignment, familiar categories such as Projects, Plans & Trips and Health & Fitness have default symbols. Other folders use the folder symbol.
+
+### Syncing folder icons
+
+Assignments live in `.obsidian/plugins/project-cards/data.json` under the vault’s configuration folder. Use the same vault and configuration folder on each device and make sure your sync service includes plugin settings. BRAT handles plugin updates separately. When Obsidian reports an external settings change, open cards and the assignment list refresh automatically.
 
 ## Automatic covers
 

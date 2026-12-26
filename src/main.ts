@@ -5,14 +5,15 @@ import { geometry, rows } from './layout';
 import { Card } from './card';
 
 import { FolderSettings, IconPicker } from './picker';
-import { folderIcon, type Assignments } from './folders';
-import { symbols } from './symbols';
+import { folderIcon, readAssignments, type Assignments } from './folders';
 
 const type = 'project-cards';
 
 export default class ProjectCards extends Plugin {
   icons:Assignments = new Map();
   listeners = new Set<()=>void>();
+
+  private revision = 0;
 
   async assign(path:string, icon?:string) {
     if (icon) this.icons.set(path,icon);
@@ -21,20 +22,27 @@ export default class ProjectCards extends Plugin {
   }
 
   private async persist() {
+    this.revision++;
     for (const refresh of this.listeners) refresh();
     await this.saveData({icons:Object.fromEntries(this.icons)});
   }
 
-  async onload() {
+  async onExternalSettingsChange() {
+    const revision = ++this.revision;
     const data = await this.loadData();
-    for (const [path,name] of Object.entries(data?.icons ?? {})) {
-      if (typeof name==='string' && Object.hasOwnProperty.call(symbols,name)) this.icons.set(path,name);
-    }
+    // A newer notification or local edit takes precedence over an older read.
+    if (revision!==this.revision) return;
+    this.icons = readAssignments(data?.icons);
+    for (const refresh of this.listeners) refresh();
+  }
+
+  async onload() {
+    await this.onExternalSettingsChange();
     this.addSettingTab(new FolderSettings(this.app,this));
     this.registerEvent(this.app.workspace.on('file-menu',(menu,file)=>{
       if (file instanceof TFolder && !file.isRoot()) menu.addItem(item=>item
         .setTitle('Project Cards folder icon…')
-        .onClick(()=>new IconPicker(this,file.path,()=>{}).open()));
+        .onClick(()=>new IconPicker(this,file.path).open()));
     }));
     this.registerEvent(this.app.vault.on('rename',(file,old)=>{
       if (!(file instanceof TFolder)) return;

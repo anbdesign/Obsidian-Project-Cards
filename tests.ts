@@ -123,3 +123,14 @@ for (const height of [144,166,192,224,256]) {
   }
 }
 console.log('Height presets, text scale and square image settings passed.');
+
+import { matchingFolders, readAssignments } from './src/folders';
+const paths=['Archive/House','House','House/Plans','Work/Houseboat','Work/Plans'];
+assert.deepEqual(matchingFolders(paths,' HOUSE '),['House','Archive/House','Work/Houseboat','House/Plans']);
+assert.deepEqual(matchingFolders(paths,'/work/pl'),['Work/Plans']);
+assert.deepEqual(matchingFolders(paths,'plans hou'),['House/Plans']);
+assert.deepEqual(matchingFolders(paths,'no match'),[]);
+assert.deepEqual(matchingFolders(paths,''),[...paths].sort((a,b)=>a.localeCompare(b)));
+assert.deepEqual([...readAssignments({Home:'heart',Bad:'unknown',Other:'constructor'})],[['Home','heart']]);
+assert.equal(readAssignments(null).size,0);
+console.log('Folder search, ranking and synced settings validation passed.');
