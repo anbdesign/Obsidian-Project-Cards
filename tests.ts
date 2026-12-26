@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { countdown, ink, today, project } from './src/model';
-import { geometry, rows } from './src/layout';
+import { geometry, inset, rows } from './src/layout';
 import { settings } from './src/options';
 
 const config = (fields={})=>settings({get:k=>fields[k],getAsPropertyId:k=>fields[k]} as any);
@@ -81,3 +81,15 @@ for (const glyph of Object.values(symbols)) {
   assert.ok(glyph.codePointAt(0)! >= 0x100000 && glyph.codePointAt(0)! <= 0x10fffd);
 }
 console.log(Object.keys(symbols).length+' SF Symbols, inherited icons, overrides and dates passed.');
+
+for (const [width,columns] of [[296,1],[632,2],[628,1]] as const) {
+  const target = columns===2 ? 296 : 436;
+  for (const ratio of [0.4,1,4]) {
+    const g=geometry(width,17,{width:target,ratio,gap:24});
+    assert.equal(g.columns,columns);
+    assert.equal(g.coverHeight,g.height-2*inset);
+    assert.ok(g.coverWidth<=g.cardWidth-190);
+    if (width===628 && ratio===1) assert.equal(g.coverWidth,170);
+  }
+}
+console.log('Mobile one- and two-column cover sizing passed.');

@@ -11,7 +11,7 @@ A compact image grid for Obsidian Bases. Track priorities and deadlines while ke
 
 The plugin uses your existing Base filters and sorting. Make sure filters include any blocked projects you want to see. The default note properties are `Image`, `status`, `priority` and `deadline`. No changes to notes are required.
 
-The inline layout defaults to a 436 px target width and square covers. Adjust these in Layout. Older vertical card width and ratio settings no longer apply.
+The inline layout defaults to a 436 px target width. Covers fill the available height with an 11 px inset. Narrow cards crop the image from the center to preserve room for text. Adjust these in Layout. Older vertical card width and ratio settings no longer apply.
 
 ## Folder icons
 

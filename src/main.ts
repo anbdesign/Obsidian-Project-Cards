@@ -1,7 +1,7 @@
 import { BasesView, Plugin, TFolder, QueryController, type BasesEntryGroup } from 'obsidian';
 import { options, settings, type Settings } from './options';
 import { ink, project, today } from './model';
-import { geometry, rows } from './layout';
+import { geometry, inset, rows } from './layout';
 import { Card } from './card';
 
 import { FolderSettings, IconPicker } from './picker';
@@ -113,6 +113,7 @@ class Grid extends BasesView {
     this.groups = this.data.groupedData;
     const s = this.s = settings(this.config);
     const style = this.root.style;
+    style.setProperty('--pc-inset',inset+'px');
     style.setProperty('--pc-radius',s.radius+'px');
     style.setProperty('--pc-stripes',String(s.stripeOpacity));
     style.setProperty('--pc-opacity',String(s.opacity));
@@ -174,8 +175,7 @@ class Grid extends BasesView {
         el.style.left = (i%g.columns)*(g.cardWidth+s.gap)+'px';
         el.style.width = g.cardWidth+'px';
         el.style.height = g.height+'px';
-        el.style.setProperty('--pc-cover',g.coverHeight+'px');
-        el.style.setProperty("--pc-photo-width",Math.round(g.coverHeight*s.ratio)+"px");
+        el.style.setProperty('--pc-photo-width',g.coverWidth+'px');
         if (!old) this.surface.append(el);
       }
       top+=total*g.pitch;
