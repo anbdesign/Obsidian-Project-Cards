@@ -5,26 +5,29 @@ import { geometry, rows } from './layout';
 import { Card } from './card';
 
 import { FolderSettings, IconPicker } from './picker';
-import { folderIcon, readAssignments, type Assignments } from './folders';
+import { folderColor, folderIcon, readAssignments, validColor, type Assignments } from './folders';
 
 const type = 'project-cards';
 
 export default class ProjectCards extends Plugin {
   icons:Assignments = new Map();
+  colors:Assignments = new Map();
   listeners = new Set<()=>void>();
 
   private revision = 0;
 
-  async assign(path:string, icon?:string) {
+  async assign(path:string, icon?:string, color?:string) {
     if (icon) this.icons.set(path,icon);
     else this.icons.delete(path);
+    if (color && validColor(color)) this.colors.set(path,color);
+    else this.colors.delete(path);
     await this.persist();
   }
 
   private async persist() {
     this.revision++;
     for (const refresh of this.listeners) refresh();
-    await this.saveData({icons:Object.fromEntries(this.icons)});
+    await this.saveData({icons:Object.fromEntries(this.icons), colors:Object.fromEntries(this.colors)});
   }
 
   async onExternalSettingsChange() {
@@ -33,6 +36,7 @@ export default class ProjectCards extends Plugin {
     // A newer notification or local edit takes precedence over an older read.
     if (revision!==this.revision) return;
     this.icons = readAssignments(data?.icons);
+    this.colors = readAssignments(data?.colors,validColor);
     for (const refresh of this.listeners) refresh();
   }
 
@@ -47,11 +51,13 @@ export default class ProjectCards extends Plugin {
     this.registerEvent(this.app.vault.on('rename',(file,old)=>{
       if (!(file instanceof TFolder)) return;
       let changed = false;
-      for (const [path,name] of [...this.icons]) {
-        if (path!==old && !path.startsWith(old+'/')) continue;
-        this.icons.delete(path);
-        this.icons.set(file.path+path.slice(old.length),name);
-        changed = true;
+      for (const map of [this.icons,this.colors]) {
+        for (const [path,value] of [...map]) {
+          if (path!==old && !path.startsWith(old+'/')) continue;
+          map.delete(path);
+          map.set(file.path+path.slice(old.length),value);
+          changed = true;
+        }
       }
       if (changed) void this.persist();
     }));
@@ -184,7 +190,8 @@ class Grid extends BasesView {
         const old = this.cards.get(key);
         const card = old ?? new Card(doc);
         if (!old || this.dirty) card.update(project(this.app,entry,s,this.current),
-          folderIcon(entry.file.path,s.categoryRoot,this.plugin.icons));
+          folderIcon(entry.file.path,s.categoryRoot,this.plugin.icons),
+          folderColor(entry.file.path,this.plugin.colors));
         cards.set(key,card);
         if (old && !this.dirty && !resized) continue;
         const el = card.el;

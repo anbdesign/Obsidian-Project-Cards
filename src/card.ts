@@ -1,3 +1,4 @@
+import { applyColor } from './folders';
 import type { Project } from './model';
 import { iconGlyph, isGlyph } from './symbols';
 
@@ -43,7 +44,7 @@ export class Card {
     this.glyph = this.badge.createSpan('pc-symbol');
   }
 
-  update(p:Project,icon:string) {
+  update(p:Project,icon:string,color:string) {
     this.el.dataset.path = p.path;
     this.el.setAttribute('href',p.path);
     this.el.classList.toggle('pc-blocked',p.blocked);
@@ -52,6 +53,7 @@ export class Card {
       if (p.image) this.image.src = p.image;
       else this.image.removeAttribute('src');
     }
+    applyColor(this.badge,color);
     if (this.badge.dataset.icon !== icon) {
       this.badge.dataset.icon = icon;
       this.badge.title = isGlyph(icon) ? 'Custom icon' : icon;

@@ -35,11 +35,42 @@ export function matchingFolders(paths:string[], query:string) {
   return matches.sort((a,b)=>a.rank-b.rank || a.path.localeCompare(b.path)).map(m=>m.path);
 }
 
-export function readAssignments(icons:unknown):Assignments {
+export function readAssignments(icons:unknown, valid:(value:string)=>unknown=iconGlyph):Assignments {
   const result:Assignments = new Map();
   if (!icons || typeof icons!=='object' || Array.isArray(icons)) return result;
   for (const [path,name] of Object.entries(icons)) {
-    if (path && typeof name==='string' && iconGlyph(name)) result.set(path,name);
+    if (path && typeof name==='string' && valid(name)) result.set(path,name);
   }
   return result;
+}
+
+export const palette = {
+  Gray:'#808080', Red:'#dc4545', Orange:'#e48732', Yellow:'#d8aa16',
+  Green:'#259955', Teal:'#159e9e', Blue:'#3286da', Purple:'#9057dd', Pink:'#d84b95'
+};
+
+export function validColor(color:string) {
+  return /^#[0-9a-f]{6}$/i.test(color);
+}
+
+// An explicit ancestor choice beats any built-in category default.
+export function folderColor(path:string, colors:Assignments, skipSelf=false) {
+  let fallback = '';
+  let folder = path;
+  while (folder.includes('/')) {
+    folder = folder.slice(0,folder.lastIndexOf('/'));
+    const color = colors.get(folder);
+    if (!skipSelf && color) return color;
+    skipSelf = false;
+    const name = folder.slice(folder.lastIndexOf('/')+1);
+    if (!fallback && name==='Projects') fallback = palette.Orange;
+    if (!fallback && name==='Plans & Trips') fallback = palette.Blue;
+  }
+  return fallback || palette.Gray;
+}
+
+export function applyColor(el:HTMLElement, color:string) {
+  if (el.dataset.color===color) return;
+  el.dataset.color = color;
+  el.style.setProperty('--pc-accent',color);
 }

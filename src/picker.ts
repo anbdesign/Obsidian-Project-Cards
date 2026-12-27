@@ -1,5 +1,5 @@
 import { AbstractInputSuggest, Modal, PluginSettingTab, Setting, type App } from 'obsidian';
-import { matchingFolders } from './folders';
+import { applyColor, folderColor, folderIcon, matchingFolders, palette } from './folders';
 import type ProjectCards from './main';
 import { iconGlyph, isGlyph, symbols } from './symbols';
 
@@ -8,36 +8,74 @@ export class IconPicker extends Modal {
     super(plugin.app);
   }
   onOpen() {
-    this.setTitle('Folder icon');
-    this.contentEl.createEl('p',{text:this.path+' and its subfolders'});
-    const select = async (icon?:string)=>{
-      await this.plugin.assign(this.path,icon);
-      this.close();
-    };
-    const current = this.plugin.icons.get(this.path) ?? '';
-    const custom = new Setting(this.contentEl).setName('Paste a symbol')
-      .setDesc('Use one character copied from SF Symbols or another app.');
-    const input = custom.controlEl.createEl('input',{
-      cls:'pc-glyph-input',type:'text',attr:{'aria-label':'Paste one character',autocomplete:'off'}
+    this.setTitle('Folder icon and color');
+    const host = this.contentEl;
+    const preview = host.createDiv('pc-choice');
+    const badge = preview.createSpan('pc-sample');
+    const glyph = badge.createSpan('pc-symbol');
+    preview.createSpan({text:this.path});
+    let icon = this.plugin.icons.get(this.path);
+    let color = this.plugin.colors.get(this.path);
+    const path = this.path+'/';
+    const ancestors = new Map(this.plugin.icons);
+    ancestors.delete(this.path);
+    const fallbackIcon = folderIcon(path,'',ancestors);
+    const fallbackColor = folderColor(path,this.plugin.colors,true);
+
+    const colors = host.createDiv('pc-colors');
+    const auto = colors.createEl('button',{text:'Auto',attr:{title:'Inherit color or use folder default'}});
+    auto.onclick = ()=>{color=undefined; refresh();};
+    for (const [label,value] of Object.entries(palette)) {
+      const swatch = colors.createEl('button',{cls:'pc-swatch',attr:{'aria-label':label,title:label}});
+      swatch.style.setProperty('--swatch',value);
+      swatch.dataset.value = value;
+      swatch.onclick = ()=>{color=value; refresh();};
+    }
+    const custom = colors.createEl('input',{type:'color',attr:{'aria-label':'Custom color',title:'Custom color'}});
+    custom.value = color ?? fallbackColor;
+    custom.oninput = ()=>{color=custom.value; refresh();};
+
+    const controls = host.createDiv('pc-choice');
+    const inherit = controls.createEl('button',{text:'Auto icon',attr:{title:'Inherit icon or use folder default'}});
+    const input = controls.createEl('input',{
+      cls:'pc-glyph-input',type:'text',placeholder:'Paste a symbol',attr:{'aria-label':'Paste one character',autocomplete:'off'}
     });
-    if (isGlyph(current)) input.value = current;
-    const save = custom.controlEl.createEl('button',{text:'Use icon'});
-    const validate = ()=>{
-      save.disabled = !isGlyph(input.value.trim());
-      input.setAttribute('aria-invalid',String(!!input.value && save.disabled));
-    };
-    input.oninput = validate;
+    if (icon && isGlyph(icon)) input.value = icon;
+    input.oninput = ()=>{icon=input.value.trim() || undefined; refresh();};
     input.onfocus = ()=>input.select();
-    save.onclick = ()=>void select(input.value.trim());
-    validate();
-    const grid = this.contentEl.createDiv('pc-icons');
+    inherit.onclick = ()=>{icon=undefined; input.value=''; refresh();};
+    const grid = host.createDiv('pc-icons');
     for (const [name,character] of Object.entries(symbols)) {
       const button = grid.createEl('button',{attr:{'aria-label':name,title:name}});
-      button.setAttribute('aria-pressed',String(current===name));
       button.createSpan('pc-symbol').textContent = character;
-      button.onclick = ()=>void select(name);
+      button.onclick = ()=>{icon=name; input.value=''; refresh();};
     }
-    new Setting(this.contentEl).addButton(b=>b.setButtonText('Use inherited or default icon').onClick(()=>select()));
+    const actions = host.createDiv('pc-actions');
+    const reset = actions.createEl('button',{text:'Reset both'});
+    const save = actions.createEl('button',{text:'Save',cls:'mod-cta'});
+    reset.onclick = ()=>{color=icon=undefined; input.value=''; refresh();};
+    save.onclick = async ()=>{
+      if (save.disabled) return;
+      await this.plugin.assign(this.path,icon,color);
+      this.close();
+    };
+    function refresh() {
+      const invalid = !!input.value && !isGlyph(input.value.trim());
+      input.setAttribute('aria-invalid',String(invalid));
+      save.disabled = invalid;
+      glyph.textContent = iconGlyph(icon && !invalid ? icon : fallbackIcon);
+      applyColor(badge,color ?? fallbackColor);
+      custom.value = color ?? fallbackColor;
+      auto.setAttribute('aria-pressed',String(!color));
+      inherit.setAttribute('aria-pressed',String(!icon));
+      for (const b of colors.querySelectorAll('button[data-value]')) {
+        b.setAttribute('aria-pressed',String(b.getAttribute('data-value')===color));
+      }
+      for (const b of grid.querySelectorAll('button')) {
+        b.setAttribute('aria-pressed',String(b.title===icon));
+      }
+    }
+    refresh();
   }
 }
 
@@ -69,7 +107,7 @@ export class FolderSettings extends PluginSettingTab {
     const host = this.containerEl;
     host.empty();
     new Setting(host).setName('Folder icons')
-      .setDesc('Search by folder name or path. Subfolders inherit the closest assigned icon.')
+      .setDesc('Search by folder name or path. Subfolders inherit icons and colors independently.')
       .addSearch(search=>{
         search.setPlaceholder('Find a folder…');
         search.inputEl.setAttribute('aria-label','Find a folder');
@@ -90,13 +128,17 @@ export class FolderSettings extends PluginSettingTab {
     const host = this.list;
     if (!host) return;
     host.empty();
-    for (const [path,name] of this.owner.icons) {
-      const row = new Setting(host).setName(path).setDesc(isGlyph(name) ? 'Custom icon' : name)
+    for (const path of new Set([...this.owner.icons.keys(),...this.owner.colors.keys()])) {
+      const name = this.owner.icons.get(path);
+      const color = this.owner.colors.get(path);
+      const label = name ? (isGlyph(name) ? 'Custom icon' : name) : 'Auto icon';
+      const row = new Setting(host).setName(path).setDesc(label+' · '+(color ?? 'Auto color'))
         .addButton(b=>b.setButtonText('Change').onClick(()=>this.edit(path)))
         .addButton(b=>b.setButtonText('Reset').onClick(()=>this.owner.assign(path)));
-      const glyph = row.controlEl.createSpan('pc-symbol');
-      glyph.textContent = iconGlyph(name);
-      row.controlEl.prepend(glyph);
+      const badge = row.controlEl.createSpan('pc-sample');
+      applyColor(badge,folderColor(path+'/',this.owner.colors));
+      badge.createSpan('pc-symbol').textContent = iconGlyph(folderIcon(path+'/','',this.owner.icons));
+      row.controlEl.prepend(badge);
     }
   }
 }

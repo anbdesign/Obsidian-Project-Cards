@@ -17,7 +17,9 @@ Cards and covers use `corner-shape: superellipse(1.5)` when supported. Other dev
 
 ## Folder icons
 
-Right-click a folder in Files and choose **Project Cards folder icon…**, or open **Settings → Project Cards** and type a folder name or part of its path. Choose a matching path from the suggestions. Select one of 100 SF Symbols or paste a single character and choose **Use icon**. Copy the actual glyph rather than its name or code. Custom glyphs require a compatible font on each device. The closest explicit folder assignment applies to every note below it. Reset an assignment to inherit again. Assignments are saved in the plugin’s data.json and follow folder renames while the plugin is running. With no assignment, familiar categories such as Projects, Plans & Trips and Health & Fitness have default symbols. Other folders use the folder symbol.
+Right-click a folder in Files and choose **Project Cards folder icon…**, or open **Settings → Project Cards** and type a folder name or part of its path. Choose a matching path from the suggestions. Select one of 100 SF Symbols or paste a single character. Choose a color swatch or a custom color, check the preview and select **Save**. Copy the actual glyph rather than its name or code. Custom glyphs require a compatible font on each device. The closest explicit folder assignment applies to every note below it. Reset an assignment to inherit again. Assignments are saved in the plugin’s data.json and follow folder renames while the plugin is running. With no assignment, familiar categories such as Projects, Plans & Trips and Health & Fitness have default symbols. Other folders use the folder symbol.
+
+**Auto** uses the nearest explicitly assigned parent color. Without one, Projects defaults to orange, Plans & Trips to blue and other folders to gray. These defaults follow folder names even when you change the symbol. **Auto icon** inherits only the icon. **Reset both** clears both overrides when saved. Blocked cards always show a gray badge. The chosen color returns when the project becomes active.
 
 ### Syncing folder icons
 
