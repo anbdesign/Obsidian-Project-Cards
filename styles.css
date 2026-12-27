@@ -99,8 +99,10 @@
 .pc-due[data-tone="urgent"] { --tone:var(--pc-urgent); --ink:var(--pc-urgent-ink); }
 .pc-due[data-tone="soon"] { --tone:var(--pc-soon); --ink:var(--pc-soon-ink); }
 .pc-due[data-tone="neutral"] { --tone:var(--pc-neutral); --ink:var(--pc-neutral-ink); }
-.pc-count {
+.pc-date, .pc-count {
   min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.pc-count {
   background:var(--tone); color:var(--ink); padding:0 6px; border-radius:6px;
 }
 .pc-grid .pc-blocked .pc-priority {

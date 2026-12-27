@@ -11,12 +11,14 @@ export function geometry(width:number, font:number, s:Pick<Settings,'width'|'rat
   const inset = Math.max(7,Math.min(15,7+Math.round((height-144)/14)));
   const left = inset+10;
   const gapToImage = inset+5;
-  // Stretch vertically, limiting only the width to leave room for the title and deadline.
+  // Fit the whole cover frame before laying out text. Scale both dimensions
+  // together on narrow cards, independent of font size or metadata.
   const available = height-2*inset;
-  const coverWidth = Math.min(available*(s.squareCover ? 1 : s.ratio),cardWidth*0.42,Math.max(40,cardWidth-190-Math.max(0,s.textScale-1)*110));
-  const coverHeight = s.squareCover ? coverWidth : available;
-  // Reserve space for metadata before clamping the title. Match the CSS container breakpoints.
   const content = cardWidth-left-inset;
+  const ratio = s.squareCover ? 1 : s.ratio;
+  const coverWidth = Math.min(available*ratio,Math.max(0,content-gapToImage)*0.6);
+  const coverHeight = coverWidth/ratio;
+  // Reserve space for metadata before clamping the title. Match the CSS container breakpoints.
   const narrow = content<=330;
   const line = (content<=235 ? 19 : narrow ? 21 : 25)*s.textScale;
   const textWidth = content-coverWidth-gapToImage;

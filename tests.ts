@@ -95,11 +95,15 @@ for (const [width,columns] of [[296,1],[632,2],[628,1]] as const) {
   for (const ratio of [0.4,1,4]) {
     const g=geometry(width,17,{...s,width:target,ratio,gap:24});
     assert.equal(g.columns,columns);
-    assert.equal(g.coverHeight,g.height-2*g.inset);
-    assert.ok(g.coverWidth<=g.cardWidth-190);
+    assert.ok(Math.abs(g.coverWidth/g.coverHeight-ratio)<1e-9);
+    assert.ok(g.coverHeight<=g.height-2*g.inset);
+    assert.ok(g.coverWidth+g.left+g.gapToImage+g.inset<g.cardWidth);
     if (width===628 && ratio===1) assert.equal(g.coverWidth,130);
   }
 }
+const square=geometry(280,17,config({inlineRatio:'1:1',squareCover:false,textScale:130}));
+assert.equal(square.coverWidth,130);
+assert.equal(square.coverHeight,130);
 console.log('Mobile one- and two-column cover sizing passed.');
 
 assert.equal(s.squareCover,false);
@@ -117,7 +121,10 @@ for (const height of [144,166,192,224,256]) {
       const g=geometry(width,17,prefs);
       assert.equal(g.height,height);
       assert.equal(g.pitch,height+prefs.gap);
-      assert.equal(g.coverHeight,squareCover ? g.coverWidth : height-2*g.inset);
+      assert.ok(Math.abs(g.coverWidth/g.coverHeight-(squareCover ? 1 : 16/9))<1e-9);
+      const smallerText=geometry(width,17,{...prefs,textScale:0.8});
+      assert.equal(g.coverWidth,smallerText.coverWidth);
+      assert.equal(g.coverHeight,smallerText.coverHeight);
       assert.ok(g.coverHeight<=height-2*g.inset);
       assert.ok(g.lines>=1 && g.lines<=3);
     }
