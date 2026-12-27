@@ -167,8 +167,10 @@
   box-shadow:0 0 0 3px var(--paper);
 }
 .pc-blocked .pc-badge {
-  color:color-mix(in srgb,var(--pc-glyph) 75%,var(--pc-text));
-  background:color-mix(in srgb,var(--pc-fill) 75%,var(--pc-tile));
+  color:#49494f; background:#d5d5da;
+}
+.theme-dark .pc-blocked .pc-badge {
+  color:#ededf0; background:#515157;
 }
 .pc-symbol {
   display:block;
