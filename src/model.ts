@@ -15,12 +15,23 @@ export function countdown(raw:string, current:number, {urgent,soon}:Pick<Setting
   const days = date-current;
   return { days, ordinal:date, tone:days<=urgent?'urgent':days<=soon?'soon':'neutral' };
 }
-export function ink(hex:string) {
+export function luminance(hex:string) {
   const [r,g,b] = hex.slice(1).match(/../g)!.map(pair=>{
     const s = parseInt(pair,16)/255;
     return s<=0.04045?s/12.92:((s+0.055)/1.055)**2.4;
   });
-  return r*0.2126+g*0.7152+b*0.0722>0.179?'#000':'#fff';
+  return r*0.2126+g*0.7152+b*0.0722;
+}
+export function ink(hex:string) {
+  return luminance(hex)>0.179?'#000':'#fff';
+}
+
+// Adapt dark countdown fills once per settings update. Keep brighter colors intact.
+export function darkCountdown(hex:string) {
+  if (luminance(hex)>=0.16) return hex;
+  return '#'+hex.slice(1).match(/../g)!.map(pair=>
+    Math.round(parseInt(pair,16)*0.42+255*0.58).toString(16)
+  ).join('');
 }
 
 export function cover(app:App,raw:string,path:string) {

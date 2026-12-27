@@ -1,6 +1,6 @@
 import { BasesView, Plugin, TFolder, QueryController, type BasesEntryGroup } from 'obsidian';
 import { options, settings, type Settings } from './options';
-import { ink, project, today } from './model';
+import { darkCountdown, ink, project, today } from './model';
 import { geometry, rows } from './layout';
 import { Card } from './card';
 
@@ -136,6 +136,9 @@ class Grid extends BasesView {
     for (const [tone,color] of Object.entries(s.colors)) {
       style.setProperty('--pc-'+tone,color);
       style.setProperty('--pc-'+tone+'-ink',ink(color));
+      const dark = darkCountdown(color);
+      style.setProperty('--pc-'+tone+'-dark',dark);
+      style.setProperty('--pc-'+tone+'-dark-ink',ink(dark));
     }
     this.schedule(true);
   }

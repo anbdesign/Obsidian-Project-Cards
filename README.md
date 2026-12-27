@@ -19,7 +19,7 @@ Cards and covers use `corner-shape: superellipse(1.5)` when supported. Other dev
 
 Right-click a folder in Files and choose **Project Cards folder icon…**, or open **Settings → Project Cards** and type a folder name or part of its path. Choose a matching path from the suggestions. Select one of 100 SF Symbols or paste a single character. Choose a color swatch or a custom color, check the preview and select **Save**. Copy the actual glyph rather than its name or code. Custom glyphs require a compatible font on each device. The closest explicit folder assignment applies to every note below it. Reset an assignment to inherit again. Assignments are saved in the plugin’s data.json and follow folder renames while the plugin is running. With no assignment, familiar categories such as Projects, Plans & Trips and Health & Fitness have default symbols. Other folders use the folder symbol.
 
-**Auto** uses the nearest explicitly assigned parent color. Without one, Projects defaults to orange, Plans & Trips to blue and other folders to gray. These defaults follow folder names even when you change the symbol. **Auto icon** inherits only the icon. **Reset both** clears both overrides when saved. Blocked cards always show a gray badge. The chosen color returns when the project becomes active.
+**Auto** uses the nearest explicitly assigned parent color. Without one, Projects defaults to orange, Plans & Trips to blue and other folders to gray. These defaults follow folder names even when you change the symbol. **Auto icon** inherits only the icon. **Reset both** clears both overrides when saved. Blocked cards show a muted version of the assigned badge color.
 
 ### Syncing folder icons
 
@@ -47,7 +47,7 @@ Open the view selector and choose the chevron beside the view. Options are store
   - **Text size (%)** scales the title, priority, countdown and date together from 80% to 130%. The default is 85%. Shorter cards can show fewer title lines.
   - **Force square image** is off by default. Turn it on to center a square cover vertically and override the cover ratio. Turning it off restores the saved ratio.
 - **Status** matches values without case sensitivity. An active value takes precedence when both match. Unrecognized or missing values use the normal appearance. Blocked cards use a gray priority label and a light tint of the configured countdown color. Adjust Blocked stripe opacity to add texture (off by default). Group headings matching either configured value are suppressed.
-- **Countdown** uses inclusive cutoffs for urgent and soon (1 and 7 days by default). Overdue dates show the number of days past due. Use six-digit hex colors including the #. Text switches between black and white for contrast. A local midnight timer and app focus refresh the day count.
+- **Countdown** uses inclusive cutoffs for urgent and soon (1 and 7 days by default). Overdue dates show the number of days past due. Use six-digit hex colors including the #. Dark mode lightens dark countdown colors to keep badges visible. Active countdowns switch between black and white text for contrast. A local midnight timer and app focus refresh the day count.
 
 ## Development
 

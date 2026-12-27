@@ -99,6 +99,9 @@
 .pc-due[data-tone="urgent"] { --tone:var(--pc-urgent); --ink:var(--pc-urgent-ink); }
 .pc-due[data-tone="soon"] { --tone:var(--pc-soon); --ink:var(--pc-soon-ink); }
 .pc-due[data-tone="neutral"] { --tone:var(--pc-neutral); --ink:var(--pc-neutral-ink); }
+.theme-dark .pc-due[data-tone="urgent"] { --tone:var(--pc-urgent-dark); --ink:var(--pc-urgent-dark-ink); }
+.theme-dark .pc-due[data-tone="soon"] { --tone:var(--pc-soon-dark); --ink:var(--pc-soon-dark-ink); }
+.theme-dark .pc-due[data-tone="neutral"] { --tone:var(--pc-neutral-dark); --ink:var(--pc-neutral-dark-ink); }
 .pc-date, .pc-count {
   min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
@@ -112,7 +115,11 @@
 .pc-blocked .pc-due { color:var(--pc-dim); font-weight:600; }
 .pc-blocked .pc-count {
   background:color-mix(in srgb,var(--tone) 13%,var(--paper));
-  color:var(--pc-muted);
+  color:#54565c;
+}
+.theme-dark .pc-blocked .pc-count {
+  background:color-mix(in srgb,var(--tone) 26%,var(--paper));
+  color:#e6e7ec;
 }
 .pc-cover { position:relative; flex:none; height:var(--pc-photo-height); width:var(--pc-photo-width); }
 .pc-photo {
@@ -140,14 +147,14 @@
 }
 /* Shared by the preview, saved assignments and cards. */
 .pc-sample, .pc-badge {
-  --pc-glyph:color-mix(in srgb,var(--pc-accent) 54%,black);
-  --pc-fill:color-mix(in srgb,var(--pc-accent) 15%,white);
+  --pc-glyph:color-mix(in srgb,var(--pc-accent) 46%,black);
+  --pc-fill:color-mix(in srgb,var(--pc-accent) 21%,white);
   color:var(--pc-glyph); background:var(--pc-fill);
   display:grid; place-items:center; width:32px; height:32px; border-radius:50%; flex:none;
 }
 .theme-dark :is(.pc-sample,.pc-badge) {
-  --pc-glyph:color-mix(in srgb,var(--pc-accent) 35%,white);
-  --pc-fill:color-mix(in srgb,var(--pc-accent) 20%,#19191c);
+  --pc-glyph:color-mix(in srgb,var(--pc-accent) 24%,white);
+  --pc-fill:color-mix(in srgb,var(--pc-accent) 32%,#29292e);
 }
 :is(.pc-sample,.pc-badge)[data-color="#808080"] { --pc-glyph:#62656b; --pc-fill:#eeeef1; }
 :is(.pc-sample,.pc-badge)[data-color="#e48732"] { --pc-glyph:#94530f; --pc-fill:#fce9d7; }
@@ -159,7 +166,10 @@
   position:absolute; left:-2px; bottom:3px;
   box-shadow:0 0 0 3px var(--paper);
 }
-.pc-blocked .pc-badge { background:var(--paper); color:var(--pc-dim); }
+.pc-blocked .pc-badge {
+  color:color-mix(in srgb,var(--pc-glyph) 75%,var(--pc-text));
+  background:color-mix(in srgb,var(--pc-fill) 75%,var(--pc-tile));
+}
 .pc-symbol {
   display:block;
   font:500 15px/1 'SF Pro','SF Pro Text',-apple-system,system-ui,sans-serif;

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { countdown, ink, today, project } from './src/model';
+import { countdown, darkCountdown, luminance, ink, today, project } from './src/model';
 import { geometry, rows } from './src/layout';
 import { options, settings } from './src/options';
 
@@ -20,6 +20,16 @@ for (const raw of ['','null','2026-02-29','2026-13-01','text']) assert.equal(cou
 assert.equal(countdown('2026-03-10T16:00',current,config({urgent:3}))?.tone,'urgent');
 assert.equal(ink('#FFFFFF'),'#000');
 assert.equal(ink('#000000'),'#fff');
+assert.equal(darkCountdown(s.colors.soon),s.colors.soon);
+for (const color of [...Object.values(s.colors),'#000000','#ffffff','#252527','#808080']) {
+  const dark=darkCountdown(color);
+  assert.match(dark,/^#[0-9a-f]{6}$/i);
+  assert.ok((luminance(dark)+0.05)/(luminance('#252527')+0.05)>=3);
+  for (const fill of [color,dark]) {
+    const lum=luminance(fill);
+    assert.ok((ink(fill)==='#fff'?1.05/(lum+0.05):(lum+0.05)/0.05)>=4.5);
+  }
+}
 assert.equal(config({urgentColor:'bad'}).colors.urgent,s.colors.urgent);
 assert.equal(config({inlineRatio:'16:9'}).ratio,16/9);
 const sample = {file:{path:'A.md',basename:'A'},getValue:k=>({'note.stage':'Waiting','formula.Image':'![[Cover.png|200]]','note.priority':'2','note.deadline':'2026-03-07'})[k]};
