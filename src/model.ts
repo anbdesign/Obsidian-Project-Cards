@@ -1,4 +1,4 @@
-import type { App, BasesEntry, BasesPropertyId } from 'obsidian';
+import type { App, BasesEntry, BasesPropertyId, CachedMetadata } from 'obsidian';
 import type { Settings } from './options';
 
 // Compare local calendar dates as UTC ordinals so DST days still count as one.
@@ -68,7 +68,17 @@ function autoCover(app: App, entry: BasesEntry, s: Settings) {
   return fallback || cover(app, 'obsidian_logo.png', file.path);
 }
 
-export function project(app:App,entry:BasesEntry,s:Settings,current:number) {
+function hasMacTodo(cache:CachedMetadata|null) {
+  if (!cache?.tags || !cache.listItems) return false;
+  const lines = new Set<number>();
+  for (const {tag,position} of cache.tags) {
+    if (tag.toLowerCase()==='#mac') lines.add(position.start.line);
+  }
+  return lines.size>0 && cache.listItems.some(item=>
+    item.task===' ' && lines.has(item.position.start.line));
+}
+
+export function project(app:App,entry:BasesEntry,s:Settings,current:number,isMobile:boolean) {
   const read = (key:BasesPropertyId) => {
     const value = entry.getValue(key)?.toString().trim();
     return value && value !== 'null' ? value : '';
@@ -79,7 +89,8 @@ export function project(app:App,entry:BasesEntry,s:Settings,current:number) {
     image: s.coverMode === 'property'
       ? cover(app, read(s.image), entry.file.path)
       : cover(app, read('note.Image'), entry.file.path) || autoCover(app, entry, s),
-    blocked:status.includes(s.blocked) && !status.includes(s.active),
+    blocked:hasMacTodo(app.metadataCache.getFileCache(entry.file))
+      ? isMobile : status.includes(s.blocked) && !status.includes(s.active),
     priority:s.showPriority ? read(s.priority) : '',
     due:s.showDeadline ? countdown(read(s.deadline),current,s) : undefined
   };

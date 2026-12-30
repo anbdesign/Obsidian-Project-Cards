@@ -1,4 +1,4 @@
-import { BasesView, Notice, Plugin, TFolder, QueryController, type BasesEntryGroup } from 'obsidian';
+import { BasesView, Notice, Platform, Plugin, TFolder, QueryController, type BasesEntryGroup } from 'obsidian';
 import { options, settings, type Settings } from './options';
 import { darkCountdown, ink, project, today } from './model';
 import { geometry, rows } from './layout';
@@ -153,6 +153,15 @@ class Grid extends BasesView {
     const refreshIcons = ()=>this.schedule(true);
     plugin.listeners.add(refreshIcons);
     this.register(()=>plugin.listeners.delete(refreshIcons));
+    // Checkbox edits can change card styling without changing any Base properties.
+    this.registerEvent(this.app.metadataCache.on('changed',file=>{
+      for (const card of this.cards.values()) {
+        if (card.el.dataset.path===file.path) {
+          this.schedule(true);
+          break;
+        }
+      }
+    }));
     this.root = parent.createDiv('pc-grid');
     this.surface = this.root.createDiv('pc-surface');
     const doc = parent.ownerDocument;
@@ -261,7 +270,7 @@ class Grid extends BasesView {
         const key = index+'|'+entry.file.path;
         const old = this.cards.get(key);
         const card = old ?? new Card(doc);
-        if (!old || this.dirty) card.update(project(this.app,entry,s,this.current),
+        if (!old || this.dirty) card.update(project(this.app,entry,s,this.current,Platform.isMobile),
           folderIcon(entry.file.path,s.categoryRoot,this.plugin.icons),
           folderColor(entry.file.path,this.plugin.colors));
         cards.set(key,card);

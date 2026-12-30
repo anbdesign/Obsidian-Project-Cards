@@ -33,9 +33,26 @@ for (const color of [...Object.values(s.colors),'#000000','#ffffff','#252527','#
 assert.equal(config({urgentColor:'bad'}).colors.urgent,s.colors.urgent);
 assert.equal(config({inlineRatio:'16:9'}).ratio,16/9);
 const sample = {file:{path:'A.md',basename:'A'},getValue:k=>({'note.stage':'Waiting','formula.Image':'![[Cover.png|200]]','note.priority':'2','note.deadline':'2026-03-07'})[k]};
-const mock = {metadataCache:{getFirstLinkpathDest:x=>x},vault:{getResourcePath:x=>x}};
+const mock = {metadataCache:{getFileCache:()=>null,getFirstLinkpathDest:x=>x},vault:{getResourcePath:x=>x}};
 const mapped = config({statusProperty:'note.stage',blockedValue:'waiting',image:'formula.Image',showPriority:false,showDeadline:false});
-assert.deepEqual(project(mock,sample,mapped,current),{path:'A.md',title:'A',image:'Cover.png',blocked:true,priority:'',due:undefined});
+assert.deepEqual(project(mock,sample,mapped,current,false),{path:'A.md',title:'A',image:'Cover.png',blocked:true,priority:'',due:undefined});
+const position = (line:number)=>({start:{line}});
+function cardBlocked(mobile:boolean,status:string,task=' ',tag='#Mac',line=3) {
+  const cache = {
+    listItems:[{task,position:position(3)}],
+    tags:[{tag,position:position(line)}]
+  };
+  const app = { ...mock,metadataCache:{...mock.metadataCache,getFileCache:()=>cache} };
+  const entry = {...sample,getValue:key=>key==='note.stage'?status:sample.getValue(key)};
+  return project(app,entry,mapped,current,mobile).blocked;
+}
+assert.equal(cardBlocked(true,'active'),true);
+assert.equal(cardBlocked(false,'waiting'),false);
+assert.equal(cardBlocked(true,'',' ','#mac'),true);
+assert.equal(cardBlocked(true,'active','x'),false);
+assert.equal(cardBlocked(false,'waiting','x'),true);
+assert.equal(cardBlocked(true,'active',' ','#MacBook'),false);
+assert.equal(cardBlocked(true,'active',' ','#Mac',4),false);
 for(const width of [220,300,355,370,748,814,1280]) {
   const g=geometry(width,13,s);
   if(width===300) assert.equal(g.columns,1);
@@ -60,7 +77,7 @@ function auto(path:string, embeds:string[], mode='projects', image='', root='') 
     },
     vault:mock.vault
   };
-  return project(app,entry,config({coverMode:mode,categoryRoot:root}),current).image;
+  return project(app,entry,config({coverMode:mode,categoryRoot:root}),current,false).image;
 }
 assert.equal(auto('Projects/Sub/A.md',['Note','doc.pdf','missing.jpg','first.JPG','next.png']),'first.JPG');
 assert.equal(auto('Projects/A.md',['embed.webp'],'projects','[[manual.png]]'),'manual.png');
