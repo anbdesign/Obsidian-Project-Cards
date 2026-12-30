@@ -1,7 +1,7 @@
 import { CoverImage } from './cover-image';
 import { applyColor } from './folders';
 import type { Project } from './model';
-import { iconGlyph, isGlyph } from './symbols';
+import { checklist, iconGlyph, isGlyph } from './symbols';
 
 function label(el:HTMLElement, value:string) {
   if (el.textContent !== value) el.textContent = value;
@@ -36,6 +36,7 @@ export class Card {
     this.meta = body.createDiv('pc-meta');
     this.priority = this.meta.createSpan('pc-priority');
     this.todos = this.meta.createEl('a',{cls:'pc-todos'});
+    this.todos.createSpan({cls:'pc-symbol',text:checklist});
     this.todos.title = 'Open in Things';
     this.todos.target = '_blank';
     this.todos.rel = 'noopener noreferrer';

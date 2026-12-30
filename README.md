@@ -11,7 +11,7 @@ A compact image grid for Obsidian Bases. Track priorities and deadlines while ke
 
 The plugin uses your existing Base filters and sorting. Make sure filters include any blocked projects you want to see. The default note properties are `Image`, `status`, `priority` and `deadline`. No changes to notes are required.
 
-Add a `Todos` property with a Things list link such as `things:///show?id=YOUR_LIST_ID` to show a blue checkmark beside the priority. Click the checkmark to open the list. It also works with priorities hidden. The property accepts a plain URL or a Markdown link, including HTTP and HTTPS links.
+Add a `Todos` property with a Things list link such as `things:///show?id=YOUR_LIST_ID` to show a blue checklist icon beside the priority. Click the icon to open the list. It also works with priorities hidden. The property accepts a plain URL or a Markdown link, including HTTP and HTTPS links.
 
 The inline layout defaults to a 436 px target width. Covers keep the selected ratio (default 1:1) and fill the available height until they reach 60% of the width inside the padding and gap. Wider covers scale down proportionally and stay vertically centered. Text wraps or truncates in the remaining space. Changing text size leaves the cover dimensions unchanged. Adjust these in Layout. Older vertical card width and ratio settings no longer apply.
 
@@ -58,7 +58,7 @@ Open the view selector and choose the chevron beside the view. Options are store
 
 Run `npm ci`, `npm run build` and `npm test` in this folder. Reload the plugin and reopen the Base. A manual installation needs only manifest.json, main.js and styles.css in the project-cards plugin directory.
 
-The build embeds the Latin subsets of Nunito and DM Sans with their licenses in styles.css. Edit src/cards.css to change styles. Folder badges and the icon picker use SF Pro private-use glyphs. Devices need a compatible SF Pro installation to display them. The mapping is in src/symbols.ts.
+The build embeds the Latin subsets of Nunito and DM Sans with their licenses in styles.css. Edit src/cards.css to change styles. Folder badges, the Things link and the icon picker use SF Pro private-use glyphs. Devices need a compatible SF Pro installation to display them. The mapping is in src/symbols.ts.
 
 The [Bases developer guide](https://docs.obsidian.md/plugins/guides/bases-view) describes registration, data updates and settings. Native options provide text inputs for colors and aspect ratio. Bases owns queries, sorting, grouping and formula evaluation. The view reads evaluated values and resolves local images via the metadata cache. It never edits notes.
 

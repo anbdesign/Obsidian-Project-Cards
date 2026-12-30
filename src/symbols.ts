@@ -1,3 +1,5 @@
+export const checklist = '\u{100dfe}';
+
 // Built-ins use stable keys. Custom icons are stored as the character itself.
 export const symbols: Record<string,string> = {
   'folder': '\u{100215}',
