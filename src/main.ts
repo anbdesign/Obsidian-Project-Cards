@@ -1,4 +1,4 @@
-import { BasesView, Plugin, TFolder, QueryController, type BasesEntryGroup } from 'obsidian';
+import { BasesView, Notice, Plugin, TFolder, QueryController, type BasesEntryGroup } from 'obsidian';
 import { options, settings, type Settings } from './options';
 import { darkCountdown, ink, project, today } from './model';
 import { geometry, rows } from './layout';
@@ -14,57 +14,112 @@ export default class ProjectCards extends Plugin {
   colors:Assignments = new Map();
   listeners = new Set<()=>void>();
 
+  private state:'loading'|'ready'|'failed' = 'loading';
+  private renames: Array<[string,string]> = [];
+
   private revision = 0;
 
   async assign(path:string, icon?:string, color?:string) {
+    if (!this.canEdit()) return false;
+    const previousIcon = this.icons.get(path);
+    const previousColor = this.colors.get(path);
     if (icon) this.icons.set(path,icon);
     else this.icons.delete(path);
     if (color && validColor(color)) this.colors.set(path,color);
     else this.colors.delete(path);
-    await this.persist();
+    return this.persist(()=>{
+      if (previousIcon) this.icons.set(path,previousIcon);
+      else this.icons.delete(path);
+      if (previousColor) this.colors.set(path,previousColor);
+      else this.colors.delete(path);
+    });
   }
 
-  private async persist() {
-    this.revision++;
+  canEdit() {
+    if (this.state==='ready') return true;
+    if (this.state==='failed') void this.onExternalSettingsChange();
+    new Notice('Project Cards is loading folder settings. Try again when they finish loading.');
+    return false;
+  }
+
+  private async persist(rollback?:()=>void) {
+    const revision = ++this.revision;
     for (const refresh of this.listeners) refresh();
-    await this.saveData({icons:Object.fromEntries(this.icons), colors:Object.fromEntries(this.colors)});
+    try {
+      await this.saveData({icons:Object.fromEntries(this.icons), colors:Object.fromEntries(this.colors)});
+      return true;
+    } catch (error) {
+      console.error('Project Cards could not save folder settings',error);
+      if (revision===this.revision) {
+        if (rollback) {
+          rollback();
+          for (const refresh of this.listeners) refresh();
+        }
+        new Notice('Project Cards could not save folder settings. Check vault storage and try again.');
+      }
+      return false;
+    }
+  }
+
+  private renameFolder(old:string, next:string) {
+    let changed = false;
+    for (const map of [this.icons,this.colors]) {
+      for (const [path,value] of [...map]) {
+        if (path!==old && !path.startsWith(old+'/')) continue;
+        map.delete(path);
+        map.set(next+path.slice(old.length),value);
+        changed = true;
+      }
+    }
+    return changed;
   }
 
   async onExternalSettingsChange() {
     const revision = ++this.revision;
-    const data = await this.loadData();
-    // A newer notification or local edit takes precedence over an older read.
+    this.state = 'loading';
+    let data;
+    try {
+      data = await this.loadData();
+    } catch (error) {
+      if (revision!==this.revision) return;
+      this.state = 'failed';
+      console.error('Project Cards could not read folder settings',error);
+      new Notice('Project Cards could not load folder settings. Open the folder icon picker to retry.');
+      return;
+    }
+    // Ignore reads superseded by a sync notification or plugin unload.
     if (revision!==this.revision) return;
     this.icons = readAssignments(data?.icons);
     this.colors = readAssignments(data?.colors,validColor);
-    for (const refresh of this.listeners) refresh();
+    this.state = 'ready';
+    let changed = false;
+    for (const [old,next] of this.renames) {
+      if (this.renameFolder(old,next)) changed = true;
+    }
+    this.renames = [];
+    if (changed) await this.persist();
+    else for (const refresh of this.listeners) refresh();
   }
 
-  async onload() {
-    await this.onExternalSettingsChange();
+  onload() {
+    this.register(()=>{ this.revision++; });
     this.addSettingTab(new FolderSettings(this.app,this));
     this.registerEvent(this.app.workspace.on('file-menu',(menu,file)=>{
       if (file instanceof TFolder && !file.isRoot()) menu.addItem(item=>item
         .setTitle('Project Cards folder icon…')
-        .onClick(()=>new IconPicker(this,file.path).open()));
+        .onClick(()=>{ if (this.canEdit()) new IconPicker(this,file.path).open(); }));
     }));
     this.registerEvent(this.app.vault.on('rename',(file,old)=>{
       if (!(file instanceof TFolder)) return;
-      let changed = false;
-      for (const map of [this.icons,this.colors]) {
-        for (const [path,value] of [...map]) {
-          if (path!==old && !path.startsWith(old+'/')) continue;
-          map.delete(path);
-          map.set(file.path+path.slice(old.length),value);
-          changed = true;
-        }
-      }
-      if (changed) void this.persist();
+      if (this.state!=='ready') this.renames.push([old,file.path]);
+      else if (this.renameFolder(old,file.path)) void this.persist();
     }));
     this.registerBasesView(type,{
       name:'Project Cards',icon:'lucide-panels-top-left',options,
       factory:(controller,parent)=>new Grid(controller,parent,this)
     });
+    // Restoring a Base must never wait on synced plugin data.
+    void this.onExternalSettingsChange();
   }
 }
 
