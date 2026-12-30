@@ -56,8 +56,7 @@ export class IconPicker extends Modal {
     reset.onclick = ()=>{color=icon=undefined; input.value=''; refresh();};
     save.onclick = async ()=>{
       if (save.disabled) return;
-      await this.plugin.assign(this.path,icon,color);
-      this.close();
+      if (await this.plugin.assign(this.path,icon,color)) this.close();
     };
     function refresh() {
       const invalid = !!input.value && !isGlyph(input.value.trim());
@@ -93,7 +92,9 @@ export class FolderSettings extends PluginSettingTab {
   constructor(app:App, private owner:ProjectCards) { super(app,owner); }
   private suggest?:FolderSuggest;
   private list?:HTMLElement;
-  private edit = (path:string)=>new IconPicker(this.owner,path).open();
+  private edit = (path:string)=>{
+    if (this.owner.canEdit()) new IconPicker(this.owner,path).open();
+  };
 
   hide() {
     this.suggest?.close();
@@ -136,7 +137,7 @@ export class FolderSettings extends PluginSettingTab {
       const label = name ? (isGlyph(name) ? 'Custom icon' : name) : 'Auto icon';
       const row = new Setting(host).setName(path).setDesc(label+' · '+(color ?? 'Auto color'))
         .addButton(b=>b.setButtonText('Change').onClick(()=>this.edit(path)))
-        .addButton(b=>b.setButtonText('Reset').onClick(()=>this.owner.assign(path)));
+        .addButton(b=>b.setButtonText('Reset').onClick(async ()=>{ await this.owner.assign(path); }));
       const badge = row.controlEl.createSpan('pc-sample');
       applyColor(badge,folderColor(path+'/',this.owner.colors));
       badge.createSpan('pc-symbol').textContent = iconGlyph(previewIcon(path,this.owner.openRoots,this.owner.icons));
