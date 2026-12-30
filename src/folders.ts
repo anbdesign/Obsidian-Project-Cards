@@ -20,6 +20,22 @@ export function folderIcon(path:string, root:string, assignments:Assignments) {
   return relative.includes('/') ? defaults.get(relative.split('/')[0]) ?? 'folder' : 'folder';
 }
 
+// Settings and the file menu are shared across views. Prefer the deepest
+// matching parent, and use the vault root when no view provides context.
+export function previewRoot(folder:string, roots:Iterable<string>) {
+  const parents = new Set(roots);
+  if (parents.size===1) return [...parents][0];
+  let best = '';
+  for (const root of parents) {
+    if (root.length>best.length && (folder===root || folder.startsWith(root+'/'))) best = root;
+  }
+  return best;
+}
+
+export function previewIcon(folder:string, roots:Iterable<string>, assignments:Assignments) {
+  return folderIcon(folder+'/',previewRoot(folder,roots),assignments);
+}
+
 export function matchingFolders(paths:string[], query:string) {
   const needle = query.trim().toLowerCase().replace(/^\/+/, '');
   const words = needle.split(/\s+/);

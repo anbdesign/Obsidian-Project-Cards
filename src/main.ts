@@ -12,9 +12,20 @@ const type = 'project-cards';
 export default class ProjectCards extends Plugin {
   icons:Assignments = new Map();
   colors:Assignments = new Map();
+  private categoryRoots = new Map<Grid,string>();
+  previewListeners = new Set<()=>void>();
   listeners = new Set<()=>void>();
 
   private revision = 0;
+
+  get openRoots() { return this.categoryRoots.values(); }
+
+  setPreviewRoot(view:Grid, root?:string) {
+    if (this.categoryRoots.get(view)===root) return;
+    if (root===undefined) this.categoryRoots.delete(view);
+    else this.categoryRoots.set(view,root);
+    for (const refresh of this.previewListeners) refresh();
+  }
 
   async assign(path:string, icon?:string, color?:string) {
     if (icon) this.icons.set(path,icon);
@@ -114,6 +125,7 @@ class Grid extends BasesView {
     this.registerDomEvent(doc,'visibilitychange',refresh);
     this.registerDomEvent(win,'focus',refresh);
     this.register(()=>{
+      plugin.setPreviewRoot(this,undefined);
       resize.disconnect();
       win.cancelAnimationFrame(this.frame);
       win.clearTimeout(this.midnight);
@@ -126,6 +138,7 @@ class Grid extends BasesView {
   onDataUpdated() {
     this.groups = this.data.groupedData;
     const s = this.s = settings(this.config);
+    this.plugin.setPreviewRoot(this,s.categoryRoot);
     const style = this.root.style;
     this.root.classList.toggle('pc-obsidian-font',s.useObsidianFont);
     style.setProperty('--pc-scale',String(s.textScale));
