@@ -1,5 +1,5 @@
 import { AbstractInputSuggest, Modal, PluginSettingTab, Setting, type App } from 'obsidian';
-import { applyColor, folderColor, folderIcon, matchingFolders, palette } from './folders';
+import { applyColor, folderColor, matchingFolders, palette, previewIcon } from './folders';
 import type ProjectCards from './main';
 import { iconGlyph, isGlyph, symbols } from './symbols';
 
@@ -19,7 +19,7 @@ export class IconPicker extends Modal {
     const path = this.path+'/';
     const ancestors = new Map(this.plugin.icons);
     ancestors.delete(this.path);
-    const fallbackIcon = folderIcon(path,'',ancestors);
+    const fallbackIcon = previewIcon(this.path,this.plugin.openRoots,ancestors);
     const fallbackColor = folderColor(path,this.plugin.colors,true);
 
     const colors = host.createDiv('pc-colors');
@@ -99,6 +99,7 @@ export class FolderSettings extends PluginSettingTab {
     this.suggest?.close();
     this.suggest = undefined;
     this.owner.listeners.delete(this.renderList);
+    this.owner.previewListeners.delete(this.renderList);
     this.list = undefined;
   }
 
@@ -121,6 +122,7 @@ export class FolderSettings extends PluginSettingTab {
       });
     this.list = host.createDiv();
     this.owner.listeners.add(this.renderList);
+    this.owner.previewListeners.add(this.renderList);
     this.renderList();
   }
 
@@ -137,7 +139,7 @@ export class FolderSettings extends PluginSettingTab {
         .addButton(b=>b.setButtonText('Reset').onClick(()=>this.owner.assign(path)));
       const badge = row.controlEl.createSpan('pc-sample');
       applyColor(badge,folderColor(path+'/',this.owner.colors));
-      badge.createSpan('pc-symbol').textContent = iconGlyph(folderIcon(path+'/','',this.owner.icons));
+      badge.createSpan('pc-symbol').textContent = iconGlyph(previewIcon(path,this.owner.openRoots,this.owner.icons));
       row.controlEl.prepend(badge);
     }
   }
