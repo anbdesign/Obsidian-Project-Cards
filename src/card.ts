@@ -1,3 +1,4 @@
+import { CoverImage } from './cover-image';
 import { applyColor } from './folders';
 import type { Project } from './model';
 import { iconGlyph, isGlyph } from './symbols';
@@ -15,7 +16,7 @@ export function remaining(days:number) {
 
 export class Card {
   readonly el:HTMLAnchorElement;
-  private image:HTMLImageElement;
+  private image:CoverImage;
   private title:HTMLElement;
   private priority:HTMLElement;
   private due:HTMLElement;
@@ -34,25 +35,25 @@ export class Card {
     this.count = this.due.createSpan('pc-count');
     this.date = this.due.createSpan('pc-date');
     const cover = this.el.createDiv('pc-cover');
-    this.image = cover.createDiv('pc-photo').createEl('img');
-    this.image.alt = '';
-    this.image.hidden = true;
-    this.image.loading = 'lazy';
-    this.image.decoding = 'async';
-    this.image.onerror = () => this.image.hidden = true;
+    const image = cover.createDiv('pc-photo').createEl('img');
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    this.image = new CoverImage(image,doc.defaultView!);
     this.badge = cover.createSpan('pc-badge');
     this.glyph = this.badge.createSpan('pc-symbol');
+  }
+
+  remove() {
+    this.image.dispose();
+    this.el.remove();
   }
 
   update(p:Project,icon:string,color:string) {
     this.el.dataset.path = p.path;
     this.el.setAttribute('href',p.path);
     this.el.classList.toggle('pc-blocked',p.blocked);
-    if ((this.image.getAttribute('src') || '') !== p.image) {
-      this.image.hidden = !p.image;
-      if (p.image) this.image.src = p.image;
-      else this.image.removeAttribute('src');
-    }
+    this.image.update(p.image);
     applyColor(this.badge,color);
     if (this.badge.dataset.icon !== icon) {
       this.badge.dataset.icon = icon;

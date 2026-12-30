@@ -188,3 +188,57 @@ assert.equal(folderColor('Projects/X.md',new Map()),palette.Orange);
 assert.equal(folderColor('Work/X.md',new Map()),palette.Gray);
 assert.equal(validColor('#12345g'),false);
 console.log('Folder color inheritance, defaults, overrides and validation passed.');
+
+import { CoverImage } from './src/cover-image';
+{
+  const requests:string[] = [];
+  const pending = new Map<number,()=>void>();
+  let id = 0;
+  const win = {
+    setTimeout(fn:()=>void) { pending.set(++id,fn); return id; },
+    clearTimeout(key:number) { pending.delete(key); }
+  };
+  const img = {
+    hidden:false, onerror:null as null|(()=>void), onload:null as null|(()=>void),
+    set src(value:string) { requests.push(value); },
+    removeAttribute(name:string) { assert.equal(name,'src'); }
+  };
+  const cover = new CoverImage(img as any,win as any);
+  const retry = ()=>{
+    assert.equal(pending.size,1);
+    const [key,fn] = [...pending][0];
+    pending.delete(key);
+    fn();
+  };
+  cover.update('a.png');
+  img.onerror!();
+  assert.equal(img.hidden,true);
+  cover.update('a.png');
+  assert.equal(requests.length,1);
+  retry();
+  assert.equal(img.hidden,false);
+  img.onerror!();
+  retry();
+  img.onerror!();
+  assert.equal(pending.size,0);
+  assert.equal(requests.length,3);
+  cover.update('a.png');
+  img.onload!();
+  cover.update('a.png');
+  assert.equal(requests.length,4);
+  assert.equal(img.hidden,false);
+  cover.update('b.png');
+  img.onerror!();
+  cover.update('c.png');
+  assert.equal(pending.size,0);
+  img.onerror!();
+  cover.update('');
+  assert.equal(img.hidden,true);
+  assert.equal(pending.size,0);
+  cover.update('d.png');
+  img.onerror!();
+  cover.dispose();
+  assert.equal(pending.size,0);
+  assert.equal(img.onerror,null);
+}
+console.log('Bounded cover retries, refresh recovery and cleanup passed.');

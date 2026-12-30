@@ -118,6 +118,7 @@ class Grid extends BasesView {
       win.cancelAnimationFrame(this.frame);
       win.clearTimeout(this.midnight);
       this.root.remove();
+      for (const card of this.cards.values()) card.remove();
       this.cards.clear();
       this.headers.clear();
     });
@@ -207,7 +208,7 @@ class Grid extends BasesView {
       }
       top+=total*g.pitch;
     });
-    for (const [key,card] of this.cards) if (!cards.has(key)) card.el.remove();
+    for (const [key,card] of this.cards) if (!cards.has(key)) card.remove();
     for (const [index,header] of this.headers) if (!headers.has(index)) header.remove();
     this.surface.style.height = top+'px';
     this.cards = cards;
