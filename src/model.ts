@@ -68,6 +68,19 @@ function autoCover(app: App, entry: BasesEntry, s: Settings) {
   return fallback || cover(app, 'obsidian_logo.png', file.path);
 }
 
+function todoLink(raw:string) {
+  const href = raw.match(/^\[[^\]]*\]\((.+)\)$/)?.[1] ?? raw;
+  if (!/^(?:things|https?):\/\/[^\s<>]+$/i.test(href)) return '';
+  try {
+    const url = new URL(href);
+    // Things uses a hostless URL with the command in the path.
+    if (url.protocol==='things:') return url.hostname || url.pathname==='/show' ? href : '';
+    return url.hostname ? href : '';
+  } catch {
+    return '';
+  }
+}
+
 function hasMacTodo(cache:CachedMetadata|null) {
   if (!cache?.tags || !cache.listItems) return false;
   const lines = new Set<number>();
@@ -91,6 +104,7 @@ export function project(app:App,entry:BasesEntry,s:Settings,current:number,isMob
       : cover(app, read('note.Image'), entry.file.path) || autoCover(app, entry, s),
     blocked:hasMacTodo(app.metadataCache.getFileCache(entry.file))
       ? isMobile : status.includes(s.blocked) && !status.includes(s.active),
+    todos:todoLink(read('note.Todos')),
     priority:s.showPriority ? read(s.priority) : '',
     due:s.showDeadline ? countdown(read(s.deadline),current,s) : undefined
   };

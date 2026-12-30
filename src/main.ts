@@ -170,7 +170,7 @@ class Grid extends BasesView {
     resize.observe(this.root);
     this.registerDomEvent(this.root,'scroll',()=>this.schedule(),{passive:true});
     this.registerDomEvent(this.root,'click',evt=>{
-      const card = (evt.target as HTMLElement).closest<HTMLElement>('.pc-card');
+      const card = (evt.target as HTMLElement).closest('.pc-note')?.parentElement;
       if (!card?.dataset.path) return;
       evt.preventDefault();
       void this.app.workspace.openLinkText(card.dataset.path,'',evt.metaKey || evt.ctrlKey);

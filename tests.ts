@@ -35,7 +35,16 @@ assert.equal(config({inlineRatio:'16:9'}).ratio,16/9);
 const sample = {file:{path:'A.md',basename:'A'},getValue:k=>({'note.stage':'Waiting','formula.Image':'![[Cover.png|200]]','note.priority':'2','note.deadline':'2026-03-07'})[k]};
 const mock = {metadataCache:{getFileCache:()=>null,getFirstLinkpathDest:x=>x},vault:{getResourcePath:x=>x}};
 const mapped = config({statusProperty:'note.stage',blockedValue:'waiting',image:'formula.Image',showPriority:false,showDeadline:false});
-assert.deepEqual(project(mock,sample,mapped,current,false),{path:'A.md',title:'A',image:'Cover.png',blocked:true,priority:'',due:undefined});
+assert.deepEqual(project(mock,sample,mapped,current,false),{path:'A.md',title:'A',image:'Cover.png',blocked:true,priority:'',todos:'',due:undefined});
+function todos(raw:string) {
+  const entry = {...sample,getValue:key=>key==='note.Todos' ? raw : sample.getValue(key)};
+  return project(mock,entry,mapped,current,false).todos;
+}
+const things = 'things:///show?id=Test123';
+assert.equal(todos(' '+things+' '),things);
+assert.equal(todos('[Tasks]('+things+')'),things);
+assert.equal(todos('https://example.com/list'),'https://example.com/list');
+for (const raw of ['','null','tasks','https://','javascript:alert(1)']) assert.equal(todos(raw),'');
 const position = (line:number)=>({start:{line}});
 function cardBlocked(mobile:boolean,status:string,task=' ',tag='#Mac',line=3) {
   const cache = {
