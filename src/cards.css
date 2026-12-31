@@ -80,8 +80,11 @@
 .theme-dark .pc-grid .pc-todos { color:#54baff; }
 .pc-todos .pc-symbol { font-size:calc(16px * var(--pc-scale)); }
 .pc-todos::after { content:''; position:absolute; inset:-5px; }
-.pc-grid .pc-todos:is(:hover,:focus-visible) {
-  outline:2px solid var(--pc-muted); outline-offset:2px;
+.pc-grid .pc-todos:is(:hover,:active,:focus) {
+  outline:none; box-shadow:none;
+}
+.pc-grid .pc-todos:focus-visible::after {
+  border-bottom:2px solid currentColor;
 }
 .pc-meta[hidden],.pc-grid .pc-todos:not([href]) { display:none; }
 .pc-priority {
